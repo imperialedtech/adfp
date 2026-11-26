@@ -87,7 +87,7 @@ reset role;
 
 -- ---------------------------------------------------------------- status workflow and role ownership
 set local role authenticated;
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated","aal":"aal2"}', true);
 do $$
 begin
   -- T2 cannot read the base tables, only the masked view.
@@ -108,7 +108,7 @@ begin
   exception when insufficient_privilege then null; end;
 end $$;
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2"}', true);
 do $$
 begin
   begin perform public.advance_application('20000000-0000-0000-0000-000000000001', 'approved');
@@ -117,7 +117,7 @@ begin
   if (select count(*) from public.applications_masked) <> 0 then raise exception 'iet_admin must not get the masked view'; end if;
 end $$;
 
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated","aal":"aal2"}', true);
 do $$
 begin
   begin perform public.advance_application('20000000-0000-0000-0000-000000000001', 'delivered');
@@ -126,7 +126,7 @@ begin
   if public.advance_application('20000000-0000-0000-0000-000000000001', 'approved', 'Looks good') <> 'approved' then
     raise exception 'lotus_officer could not approve';
   end if;
-  if (select count(*) from public.application_notes) <> 1 then raise exception 'the note was not saved'; end if;
+  if (select count(*) from public.application_notes where application_id = '20000000-0000-0000-0000-000000000001') <> 1 then raise exception 'the note was not saved'; end if;
   if (select count(*) from public.audit_log) <> 0 then raise exception 'lotus read the audit log'; end if;
 end $$;
 reset role;
@@ -137,7 +137,7 @@ begin
   if (select count(*) from public.application_events where application_id = '20000000-0000-0000-0000-000000000001') <> 2 then
     raise exception 'the status change must add one history event';
   end if;
-  if (select actor_role from public.application_events where to_status = 'approved') <> 'lotus_officer' then
+  if (select actor_role from public.application_events where to_status = 'approved' and application_id = '20000000-0000-0000-0000-000000000001') <> 'lotus_officer' then
     raise exception 'the event must record the acting role';
   end if;
   begin update public.application_events set note = 'tampered'; raise exception 'events were editable';
@@ -198,6 +198,32 @@ set local role authenticated;
 do $$
 begin
   begin perform public.submit_application('{}'::jsonb); raise exception 'a signed-in user submitted an application';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+-- ---------------------------------------------------------------- two-factor gate and audit log
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated","aal":"aal1"}', true);
+do $$
+begin
+  if public.current_staff_role() is not null then raise exception 'a password-only session must hold no staff role'; end if;
+  if (select count(*) from public.applications) <> 0 then raise exception 'aal1 staff must not read applications'; end if;
+  begin perform public.advance_application('20000000-0000-0000-0000-000000000001', 'device_setup');
+    raise exception 'aal1 staff changed a status';
+  exception when insufficient_privilege then null; end;
+  begin perform public.log_audit('x', 'y'); raise exception 'aal1 staff wrote to the audit log';
+  exception when insufficient_privilege then null; end;
+  if (select count(*) from public.profiles) <> 1 then raise exception 'a profile must still be readable to its owner at aal1'; end if;
+end $$;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated","aal":"aal2"}', true);
+do $$
+begin
+  perform public.log_audit('viewed_application', 'application', '20000000-0000-0000-0000-000000000001', '{"via":"test"}');
+  if (select count(*) from public.audit_log where action = 'viewed_application' and entity_id = '20000000-0000-0000-0000-000000000001') <> 1 then raise exception 'audit entry missing'; end if;
+  if (select actor_role from public.audit_log where action = 'viewed_application' and entity_id = '20000000-0000-0000-0000-000000000001') <> 'iet_admin' then raise exception 'audit entry has the wrong role'; end if;
+  begin insert into public.audit_log (action, entity) values ('forged', 'x'); raise exception 'direct audit insert allowed';
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;

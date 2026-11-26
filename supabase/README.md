@@ -16,6 +16,8 @@ All commands read `SUPABASE_DB_URL` from `.env.local`.
 | `npm run db:migrate` | Applies pending migrations in order, one transaction each |
 | `npm run db:seed` | Loads the sample catalogue |
 | `npm run db:test` | Runs `tests/*.sql` (RLS, role ownership, append-only history, price history) |
+| `npm run test:portal` | Integration check against the real project: creates four temporary staff accounts, enrols two-factor, walks an application through every role, then deletes the accounts |
+| `npm run staff:create -- <email> "<Name>" <role>` | Creates a staff login (use for the first IET administrator) |
 
 Applied versions are recorded in `supabase_migrations.schema_migrations`, the table the Supabase CLI
 and dashboard use, so the CLI can be adopted later without re-running anything.
@@ -28,6 +30,10 @@ and dashboard use, so the CLI can be adopted later without re-running anything.
 | `20261126200100_rules_and_guards` | Application codes, status-transition guard, automatic history events, append-only tables, price history |
 | `20261126200200_row_level_security` | Default deny, per-role policies, `advance_application()`, masked view for T2 and partnerships |
 | `20261126200300_price_history_same_instant` | Allows a price replaced within the same transaction |
+| `20261127090000_submit_application` / `..090100_repayment_details` | Atomic application submission for server code (service role only) |
+| `20261127100000_mask_canonical_phone` | Masks stored +234 numbers as 0803****290 |
+| `20261128090000_staff_security` | Staff powers require two-factor (aal2); `log_audit()`; masked view lists devices |
+| `20261128100000_advance_rejects_no_change` | Refuses a "step" to the status an application already has |
 
 ## Access model in one paragraph
 
