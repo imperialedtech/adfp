@@ -1,0 +1,65 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import { monthlyByPeriod } from "@/domain/device";
+import { formatNaira } from "@/domain/pricing";
+import { getDevice, listDevices } from "@/server/services/catalogue";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateStaticParams() {
+  return (await listDevices()).map((d) => ({ id: d.id }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const device = await getDevice((await params).id);
+  return { title: device ? `${device.name} | ADFP` : "Device not found | ADFP" };
+}
+
+export default async function DevicePage({ params }: Props) {
+  const device = await getDevice((await params).id);
+  if (!device) notFound();
+  const monthly = monthlyByPeriod(device);
+
+  return (
+    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12">
+      <p className="text-sm font-bold text-brand-muted">{device.categoryLabel}</p>
+      <h1 className="text-3xl font-extrabold text-brand-indigo">{device.name}</h1>
+      <p className="mt-2 max-w-2xl text-brand-body">{device.shortDescription}</p>
+
+      <section aria-labelledby="pay" className="mt-8 rounded-3xl bg-brand-lilac p-6">
+        <h2 id="pay" className="text-lg font-extrabold text-brand-ink">
+          Monthly payment
+        </h2>
+        {monthly ? (
+          <dl className="mt-3 grid gap-4 sm:grid-cols-3">
+            {Object.entries(monthly).map(([months, amount]) => (
+              <div key={months} className="rounded-2xl bg-white p-4">
+                <dt className="text-sm text-brand-muted">{months} months</dt>
+                <dd className="text-xl font-extrabold text-brand-indigo">{formatNaira(amount)}</dd>
+              </div>
+            ))}
+          </dl>
+        ) : (
+          <p className="mt-2 text-brand-body">{device.price.availabilityNote ?? "Price coming soon."}</p>
+        )}
+        {device.price.priceNaira > 0 && (
+          <p className="mt-3 text-sm text-brand-muted">Cash price {formatNaira(device.price.priceNaira)}</p>
+        )}
+      </section>
+
+      <section aria-labelledby="specs" className="mt-8">
+        <h2 id="specs" className="text-lg font-extrabold text-brand-ink">
+          Specifications
+        </h2>
+        <dl className="mt-3 divide-y divide-brand-line rounded-2xl border border-brand-line">
+          {device.specs.map((s) => (
+            <div key={s.label} className="grid gap-1 px-4 py-3 sm:grid-cols-3">
+              <dt className="text-sm font-bold text-brand-muted">{s.label}</dt>
+              <dd className="sm:col-span-2">{s.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </main>
+  );
+}

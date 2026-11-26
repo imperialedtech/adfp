@@ -26,6 +26,8 @@ Next.js (App Router) · TypeScript · Tailwind CSS · Supabase (Postgres, Auth) 
 ```bash
 npm install
 cp .env.example .env.local   # then fill in values
+npm run db:migrate            # create the schema
+npm run db:seed               # sample catalogue
 npm run dev                   # http://localhost:3000
 ```
 
@@ -38,6 +40,7 @@ npm run dev                   # http://localhost:3000
 | `npm run lint` | ESLint, including the architecture boundary rules |
 | `npm run typecheck` | TypeScript check |
 | `npm test` | Unit tests |
+| `npm run db:status` / `db:migrate` / `db:seed` / `db:test` | Database workflow (see `supabase/README.md`) |
 
 ## Rules that keep migration cheap
 

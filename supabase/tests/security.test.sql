@@ -1,0 +1,157 @@
+-- Database security and rules tests. Run with `npm run db:test` (rolled back afterwards).
+-- Each block raises an exception on failure; the runner reports the first one.
+
+-- ---------------------------------------------------------------- fixtures (as table owner)
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000a1', 'iet@test.local'),
+  ('00000000-0000-0000-0000-0000000000a2', 'lotus@test.local'),
+  ('00000000-0000-0000-0000-0000000000a3', 't2@test.local'),
+  ('00000000-0000-0000-0000-0000000000a4', 'partner@test.local'),
+  ('00000000-0000-0000-0000-0000000000b1', 'cust1@test.local'),
+  ('00000000-0000-0000-0000-0000000000b2', 'cust2@test.local');
+
+insert into public.profiles (id, kind, staff_role, display_name) values
+  ('00000000-0000-0000-0000-0000000000a1', 'staff', 'iet_admin', 'IET Admin'),
+  ('00000000-0000-0000-0000-0000000000a2', 'staff', 'lotus_officer', 'LOTUS Officer'),
+  ('00000000-0000-0000-0000-0000000000a3', 'staff', 't2_desk', 'T2 Desk'),
+  ('00000000-0000-0000-0000-0000000000a4', 'staff', 'partnerships', 'Partnerships'),
+  ('00000000-0000-0000-0000-0000000000b1', 'customer', null, 'Customer One'),
+  ('00000000-0000-0000-0000-0000000000b2', 'customer', null, 'Customer Two');
+
+insert into public.customers (id, profile_id, full_name, phone) values
+  ('10000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000000b1', 'Ada Okafor', '08031182290'),
+  ('10000000-0000-0000-0000-000000000002', '00000000-0000-0000-0000-0000000000b2', 'Bayo Lawal', '08099887766');
+
+insert into public.devices (id, category, category_label, name) values ('test-dev', 'laptop', 'Laptop', 'Test device');
+insert into public.device_prices (device_id, price_naira, monthly24_naira, stock) values ('test-dev', 100000, 5000, 'in_stock');
+insert into public.audit_log (action, entity) values ('test', 'test');
+
+insert into public.applications (id, customer_id, repayment_route, period_months, delivery, delivery_address) values
+  ('20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'salary', 24, 'delivery', '1 Test Street');
+
+-- ---------------------------------------------------------------- creation side effects
+do $$
+begin
+  if (select code from public.applications where id = '20000000-0000-0000-0000-000000000001') !~ '^ADFP-[A-HJ-NP-Z2-9]{6}$' then
+    raise exception 'application code has the wrong format';
+  end if;
+  if (select count(*) from public.application_events where application_id = '20000000-0000-0000-0000-000000000001') <> 1 then
+    raise exception 'creating an application must write exactly one history event';
+  end if;
+end $$;
+
+-- ---------------------------------------------------------------- anonymous visitors
+set local role anon;
+do $$
+declare n int;
+begin
+  select count(*) into n from public.devices;
+  if n = 0 then raise exception 'anon must see the active catalogue'; end if;
+  select count(*) into n from public.device_prices;
+  if n = 0 then raise exception 'anon must see current prices'; end if;
+
+  begin perform 1 from public.applications; raise exception 'anon read applications';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.customers; raise exception 'anon read customers';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.otp_challenges; raise exception 'anon read otp_challenges';
+  exception when insufficient_privilege then null; end;
+  begin perform 1 from public.audit_log; raise exception 'anon read audit_log';
+  exception when insufficient_privilege then null; end;
+  begin perform public.current_staff_role(); raise exception 'anon executed a function';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+-- ---------------------------------------------------------------- customers see only their own data
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
+do $$
+begin
+  if (select count(*) from public.applications) <> 1 then raise exception 'customer one must see exactly their application'; end if;
+  if (select count(*) from public.customers) <> 1 then raise exception 'customer one must see only themself'; end if;
+  if (select count(*) from public.application_events) <> 1 then raise exception 'customer one must see their own history'; end if;
+  begin perform public.advance_application('20000000-0000-0000-0000-000000000001', 'approved');
+    raise exception 'a customer advanced an application';
+  exception when insufficient_privilege then null; end;
+  begin update public.applications set status = 'delivered'; raise exception 'customer updated applications';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b2","role":"authenticated"}', true);
+do $$
+begin
+  if (select count(*) from public.applications) <> 0 then raise exception 'customer two must not see customer one''s application'; end if;
+end $$;
+reset role;
+
+-- ---------------------------------------------------------------- status workflow and role ownership
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a3","role":"authenticated"}', true);
+do $$
+begin
+  -- T2 cannot read the base tables, only the masked view.
+  if (select count(*) from public.applications) <> 0 then raise exception 't2_desk must not read applications'; end if;
+  if (select count(*) from public.customers) <> 0 then raise exception 't2_desk must not read customers'; end if;
+  if (select customer_name from public.applications_masked limit 1) <> 'A** O*****' then
+    raise exception 'masked name is wrong: %', (select customer_name from public.applications_masked limit 1);
+  end if;
+  if (select customer_phone from public.applications_masked limit 1) !~ '^0803\*+290$' then
+    raise exception 'masked phone is wrong: %', (select customer_phone from public.applications_masked limit 1);
+  end if;
+  -- And cannot do LOTUS's step.
+  begin perform public.advance_application('20000000-0000-0000-0000-000000000001', 'approved');
+    raise exception 't2_desk approved an application';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}', true);
+do $$
+begin
+  begin perform public.advance_application('20000000-0000-0000-0000-000000000001', 'approved');
+    raise exception 'iet_admin approved financing, which only LOTUS may do';
+  exception when insufficient_privilege then null; end;
+  if (select count(*) from public.applications_masked) <> 0 then raise exception 'iet_admin must not get the masked view'; end if;
+end $$;
+
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated"}', true);
+do $$
+begin
+  begin perform public.advance_application('20000000-0000-0000-0000-000000000001', 'delivered');
+    raise exception 'an illegal jump was allowed';
+  exception when check_violation then null; end;
+  if public.advance_application('20000000-0000-0000-0000-000000000001', 'approved', 'Looks good') <> 'approved' then
+    raise exception 'lotus_officer could not approve';
+  end if;
+  if (select count(*) from public.application_notes) <> 1 then raise exception 'the note was not saved'; end if;
+  if (select count(*) from public.audit_log) <> 0 then raise exception 'lotus read the audit log'; end if;
+end $$;
+reset role;
+
+-- history is written by the database and cannot be edited
+do $$
+begin
+  if (select count(*) from public.application_events where application_id = '20000000-0000-0000-0000-000000000001') <> 2 then
+    raise exception 'the status change must add one history event';
+  end if;
+  if (select actor_role from public.application_events where to_status = 'approved') <> 'lotus_officer' then
+    raise exception 'the event must record the acting role';
+  end if;
+  begin update public.application_events set note = 'tampered'; raise exception 'events were editable';
+  exception when insufficient_privilege then null; end;
+  begin delete from public.application_events; raise exception 'events were deletable';
+  exception when insufficient_privilege then null; end;
+end $$;
+
+-- ---------------------------------------------------------------- price history
+do $$
+begin
+  insert into public.device_prices (device_id, price_naira, monthly24_naira, stock)
+  select id, 123456, 7000, 'in_stock' from public.devices where id = 'test-dev';
+  if (select count(*) from public.device_prices where device_id = 'test-dev' and effective_to is null) <> 1 then
+    raise exception 'exactly one current price must remain';
+  end if;
+  if (select count(*) from public.device_prices where device_id = 'test-dev') < 2 then
+    raise exception 'old price must be kept as history';
+  end if;
+end $$;
