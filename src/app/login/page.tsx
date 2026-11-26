@@ -1,0 +1,31 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { redirect } from "next/navigation";
+import { CustomerLoginForm } from "@/components/login-form";
+import { PageHead } from "@/components/page-parts";
+import { getCustomerPhone } from "@/server/auth/customer-session";
+
+export const metadata: Metadata = { title: "Log in | ADFP", robots: { index: false } };
+
+export default function LoginPage() {
+  return (
+    <main className="flex-1">
+      <PageHead
+        kicker="Log in"
+        title="Log in to your account"
+        intro="Use the phone number you applied with. We’ll send you a one-time code."
+      />
+      <section className="mx-auto max-w-6xl px-5 py-12">
+        <Suspense fallback={null}>
+          <Gate />
+        </Suspense>
+      </section>
+    </main>
+  );
+}
+
+// Already signed in: go straight to the account.
+async function Gate() {
+  if (await getCustomerPhone()) redirect("/account");
+  return <CustomerLoginForm />;
+}

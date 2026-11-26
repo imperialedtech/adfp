@@ -72,8 +72,11 @@ async function Confirmation({ searchParams }: Props) {
       <p className="mt-4 text-sm text-brand-muted">
         Demo version: this is a sample application. LOTUS Bank’s decision is simulated in the partner portal.
       </p>
-      <div className="mt-6">
-        <ButtonLink href="/">Back to home</ButtonLink>
+      <div className="mt-6 flex flex-wrap gap-3">
+        <ButtonLink href={`/track/${summary.code}`}>Track my device →</ButtonLink>
+        <ButtonLink href="/" variant="line">
+          Back to home
+        </ButtonLink>
       </div>
     </div>
   );

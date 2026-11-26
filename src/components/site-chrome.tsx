@@ -4,6 +4,7 @@ import { BagLink } from "@/components/bag";
 const NAV = [
   { href: "/how-it-works", label: "How it works" },
   { href: "/devices", label: "Devices" },
+  { href: "/track", label: "Track" },
   { href: "/organisations", label: "For organisations" },
   { href: "/faq", label: "FAQ" },
 ];
@@ -34,6 +35,9 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
+        <Link href="/account" className="text-sm font-bold text-brand-indigo">
+          Log in
+        </Link>
         <BagLink />
         <Link
           href="/eligibility"
@@ -53,6 +57,7 @@ const FOOTER_COLUMNS = [
       { href: "/how-it-works", label: "How it works" },
       { href: "/devices", label: "Devices" },
       { href: "/eligibility", label: "Check eligibility" },
+      { href: "/track", label: "Track my application" },
       { href: "/partners", label: "The partners" },
     ],
   },
