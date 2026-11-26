@@ -155,3 +155,46 @@ begin
     raise exception 'old price must be kept as history';
   end if;
 end $$;
+
+-- ---------------------------------------------------------------- submit_application (server only)
+do $$
+declare
+  app_code text;
+  payload jsonb := jsonb_build_object(
+    'customer', jsonb_build_object('full_name', 'Chidi Eze', 'phone', '+2348031112222', 'email', 'c@x.test',
+                                   'state', 'Lagos', 'address', '2 Test Road', 'earning_type', 'salary',
+                                   'employer_or_business', 'Test Co'),
+    'eligibility', jsonb_build_object('answers', '{"earn":"salary"}'::jsonb, 'result', 'eligible'),
+    'consents', jsonb_build_array(jsonb_build_object('purpose', 'share_with_partners', 'text_version', 'v0')),
+    'application', jsonb_build_object('repayment_route', 'salary_deduction', 'period_months', 24,
+                                      'delivery', 'delivery', 'delivery_address', '2 Test Road'),
+    'items', jsonb_build_array(jsonb_build_object('device_id', 'test-dev', 'price_naira', 100000, 'monthly_naira', 5000)));
+begin
+  app_code := public.submit_application(payload);
+  if app_code !~ '^ADFP-' then raise exception 'submit_application returned %', app_code; end if;
+  if (select count(*) from public.application_items i join public.applications a on a.id = i.application_id where a.code = app_code) <> 1 then
+    raise exception 'item was not saved';
+  end if;
+  -- A second application from the same phone reuses the customer.
+  perform public.submit_application(payload);
+  if (select count(*) from public.customers where phone = '+2348031112222') <> 1 then
+    raise exception 'customer was duplicated';
+  end if;
+  begin perform public.submit_application('{}'::jsonb); raise exception 'empty application accepted';
+  exception when check_violation then null; end;
+end $$;
+
+set local role anon;
+do $$
+begin
+  begin perform public.submit_application('{}'::jsonb); raise exception 'anon submitted an application';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set local role authenticated;
+do $$
+begin
+  begin perform public.submit_application('{}'::jsonb); raise exception 'a signed-in user submitted an application';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;

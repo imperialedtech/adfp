@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { AddToApplicationButton } from "@/components/bag";
+import { canApplyFor } from "@/domain/application";
 import { DeviceImage } from "@/components/device-image";
 import { monthlyByPeriod } from "@/domain/device";
 import { formatNaira } from "@/domain/pricing";
@@ -39,6 +41,11 @@ export default async function DevicePage({ params }: Props) {
           <p className="text-sm font-bold text-brand-muted">{device.categoryLabel}</p>
           <h1 className="text-3xl font-extrabold text-brand-indigo">{device.name}</h1>
           <p className="mt-2 text-brand-body">{device.shortDescription}</p>
+          {canApplyFor(device) && (
+            <div className="mt-5">
+              <AddToApplicationButton deviceId={device.id} />
+            </div>
+          )}
           {device.goodFor.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2">
               {device.goodFor.map((g) => (

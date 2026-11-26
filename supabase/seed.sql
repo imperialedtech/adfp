@@ -74,3 +74,28 @@ where not exists (select 1 from public.device_prices where device_id = 'db3');
 insert into public.pricing_rules (name, yearly_rate, notes)
 select 'Illustrative demo rate', 0.2500, 'Placeholder only. Real rates must come from LOTUS Bank (partner items L3, I2).'
 where not exists (select 1 from public.pricing_rules);
+
+-- Sample collection points and registered organisations (from the reference design). Placeholders.
+insert into public.locations (kind, name, state, address)
+select v.kind, v.name, v.state, v.name
+from (values
+  ('t2_shop', 'Ikeja City Mall, Lagos', 'Lagos'),
+  ('t2_shop', 'Wuse 2, Abuja', 'FCT Abuja'),
+  ('t2_shop', 'Ring Road, Ibadan', 'Oyo'),
+  ('t2_shop', 'Trans Amadi, Port Harcourt', 'Rivers'),
+  ('lotus_branch', 'Victoria Island, Lagos', 'Lagos'),
+  ('lotus_branch', 'Central Business District, Abuja', 'FCT Abuja'),
+  ('lotus_branch', 'Bodija, Ibadan', 'Oyo'),
+  ('lotus_branch', 'Kano Road, Kano', 'Kano')
+) as v(kind, name, state)
+where not exists (select 1 from public.locations);
+
+insert into public.organisations (reference, name, org_type, contact_name, contact_phone, size_band, repayment_route, status)
+values
+  ('ORG-7HQ2C', 'Brightfield Academy, Ikeja', 'School or university', 'Mrs. Bisi Lawal', '0803 118 2290', '50 to 250', 'Our own payroll', 'active'),
+  ('ORG-2LM8T', 'Greenland Hospital, Ibadan', 'Employer or company', 'Dr. Femi Ajayi', '0805 664 1021', '250 to 1,000', 'An HR or payroll app', 'active'),
+  ('ORG-4SN6D', 'Sunrise Manufacturing Ltd, Ota', 'Employer or company', 'Mr. Tunde Bello', '0807 220 3344', '250 to 1,000', 'Our own payroll', 'active'),
+  ('ORG-5CL3F', 'Coastal Logistics, Lekki', 'Employer or company', 'Ms. Ada Eze', '0809 330 4455', '50 to 250', 'Our own payroll', 'active'),
+  ('ORG-8UC1H', 'Unity College, Abuja', 'School or university', 'Mr. Ibrahim Sani', '0802 110 2233', '50 to 250', 'Our own payroll', 'active'),
+  ('ORG-9VX4K', 'Lagos Traders Association', 'Association or union', 'Alhaji Sule Musa', '0802 440 7781', 'Over 1,000', 'Not sure', 'pending')
+on conflict (reference) do nothing;

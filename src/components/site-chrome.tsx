@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { BagLink } from "@/components/bag";
 
 const NAV = [
   { href: "/how-it-works", label: "How it works" },
@@ -33,6 +34,7 @@ export function SiteHeader() {
             ))}
           </ul>
         </nav>
+        <BagLink />
         <Link
           href="/eligibility"
           className="rounded-full bg-brand-red px-4 py-2 text-sm font-extrabold text-white hover:bg-brand-red-dark"

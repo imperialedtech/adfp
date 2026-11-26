@@ -1,0 +1,116 @@
+import "server-only";
+import { applicationRoute, quote, QuoteError, canApplyFor } from "@/domain/application";
+import { evaluate, isComplete } from "@/domain/eligibility";
+import { normalisePhone } from "@/domain/phone";
+import { type ApplicationInput, applicationSchema } from "@/lib/validation";
+import { adapterMode, mockLotus } from "@/server/adapters";
+import { verifyPhoneToken } from "@/server/auth/otp-token";
+import {
+  type ApplicationSummary,
+  type SubmitPayload,
+  supabaseApplicationRepository as applications,
+} from "@/server/repositories/applications";
+import { supabaseDeviceRepository as devices } from "@/server/repositories/devices";
+import { supabaseProgrammeRepository as programme } from "@/server/repositories/programme";
+
+/** Bump when the consent wording changes, so every consent record names the text that was agreed. */
+const CONSENT_TEXT_VERSION = "demo-v0";
+
+export type SubmitResult =
+  | { ok: true; code: string }
+  | { ok: false; error: "invalid_input" | "phone_not_verified" | "device_unavailable" | "employer_unknown" };
+
+/**
+ * Creates an application from validated input. Every price is recomputed here from the
+ * catalogue; the browser's figures are never used.
+ */
+export async function submitApplication(raw: unknown): Promise<SubmitResult> {
+  const parsed = applicationSchema.safeParse(raw);
+  if (!parsed.success) return { ok: false, error: "invalid_input" };
+  const input: ApplicationInput = parsed.data;
+
+  const phone = normalisePhone(input.phone);
+  if (!phone || !verifyPhoneToken(input.phoneToken, phone)) return { ok: false, error: "phone_not_verified" };
+
+  const catalogue = await devices.list();
+  const chosen = input.deviceIds.map((id) => catalogue.find((d) => d.id === id));
+  if (chosen.some((d) => !d || !canApplyFor(d))) return { ok: false, error: "device_unavailable" };
+
+  let priced;
+  try {
+    priced = quote(chosen as NonNullable<(typeof chosen)[number]>[], input.months);
+  } catch (e) {
+    if (e instanceof QuoteError) return { ok: false, error: "device_unavailable" };
+    throw e;
+  }
+
+  const { details } = input;
+  if (details.employerId && !(await programme.isActiveEmployer(details.employerId))) {
+    return { ok: false, error: "employer_unknown" };
+  }
+  const route = applicationRoute(details.earning, Boolean(details.employerId));
+
+  const eligibility =
+    input.answers && isComplete(input.answers)
+      ? { answers: input.answers as Record<string, string>, result: evaluate(input.answers) }
+      : null;
+
+  const payload: SubmitPayload = {
+    customer: {
+      full_name: details.fullName,
+      phone,
+      email: details.email,
+      state: details.state,
+      address: details.address,
+      earning_type: details.earning,
+      employer_or_business:
+        (details.earning === "salary" ? details.employerName : details.businessName) || null,
+    },
+    eligibility,
+    consents: [
+      { purpose: "share_with_lotus_and_t2", text_version: CONSENT_TEXT_VERSION },
+      { purpose: "terms_and_privacy", text_version: CONSENT_TEXT_VERSION },
+    ],
+    application: {
+      organisation_id: details.employerId ?? null,
+      repayment_route: route,
+      period_months: input.months,
+      delivery: input.delivery,
+      delivery_address: input.delivery === "delivery" ? (input.deliveryAddress || details.address) : null,
+      location_id: input.delivery === "collection" ? (input.locationId ?? null) : null,
+      repayment_details: Object.fromEntries(
+        Object.entries({ ...input.repayment, jobTitle: details.jobTitle, cac: details.cac }).filter(
+          (e): e is [string, string] => Boolean(e[1]),
+        ),
+      ),
+    },
+    items: priced.lines.map((l) => ({
+      device_id: l.deviceId,
+      quantity: 1,
+      price_naira: l.priceNaira,
+      monthly_naira: l.monthlyNaira,
+    })),
+  };
+
+  const code = await applications.submit(payload);
+
+  // LOTUS is mocked until partner items L1 to L10 are answered: the portal acts as the decision maker.
+  if (adapterMode("LOTUS") === "mock") {
+    const { reference } = await mockLotus.submitApplication({
+      applicationCode: code,
+      customerRef: phone,
+      monthlyNaira: priced.monthlyTotal,
+      months: input.months,
+    });
+    await applications.setLotusReference(code, reference);
+  }
+  return { ok: true, code };
+}
+
+const CODE_PATTERN = /^ADFP-[A-HJ-NP-Z2-9]{6}$/;
+
+export async function getApplicationSummary(rawCode: string): Promise<ApplicationSummary | null> {
+  const code = rawCode.trim().toUpperCase();
+  if (!CODE_PATTERN.test(code)) return null;
+  return applications.findSummaryByCode(code);
+}
