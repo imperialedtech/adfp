@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { canManageTeam, ROLE_LABELS } from "@/domain/permissions";
+import {
+  canManageProgramme,
+  canManageTeam,
+  canReadChampionsAndInbox,
+  canReadOrganisations,
+  canViewRepayments,
+  ROLE_LABELS,
+} from "@/domain/permissions";
 import { getAuthState } from "@/server/auth/session";
 import { signOutAction } from "./actions";
 
@@ -38,6 +45,12 @@ async function PortalBar() {
           <span className="text-brand-teal-bright">Partner portal</span>
           <Link href="/portal">Overview</Link>
           <Link href="/portal/applications">Applications</Link>
+          {canManageProgramme(session.role) && <Link href="/portal/devices">Devices</Link>}
+          {canReadOrganisations(session.role) && <Link href="/portal/organisations">Organisations</Link>}
+          {canReadChampionsAndInbox(session.role) && <Link href="/portal/champions">Champions</Link>}
+          {canReadChampionsAndInbox(session.role) && <Link href="/portal/inbox">Inbox</Link>}
+          {canViewRepayments(session.role) && <Link href="/portal/repayments">Repayments</Link>}
+          <Link href="/portal/reports">Reports</Link>
           {canManageTeam(session.role) && <Link href="/portal/team">Team</Link>}
         </nav>
         <div className="flex items-center gap-4">

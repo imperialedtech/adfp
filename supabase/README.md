@@ -17,6 +17,7 @@ All commands read `SUPABASE_DB_URL` from `.env.local`.
 | `npm run db:seed` | Loads the sample catalogue |
 | `npm run db:test` | Runs `tests/*.sql` (RLS, role ownership, append-only history, price history) |
 | `npm run test:portal` | Integration check against the real project: creates four temporary staff accounts, enrols two-factor, walks an application through every role, then deletes the accounts |
+| `npm run test:programme` | Integration check of organisation, Champion, inbox and price permissions, and price history; cleans up after itself |
 | `npm run staff:create -- <email> "<Name>" <role>` | Creates a staff login (use for the first IET administrator) |
 
 Applied versions are recorded in `supabase_migrations.schema_migrations`, the table the Supabase CLI
@@ -34,6 +35,8 @@ and dashboard use, so the CLI can be adopted later without re-running anything.
 | `20261127100000_mask_canonical_phone` | Masks stored +234 numbers as 0803****290 |
 | `20261128090000_staff_security` | Staff powers require two-factor (aal2); `log_audit()`; masked view lists devices |
 | `20261128100000_advance_rejects_no_change` | Refuses a "step" to the status an application already has |
+| `20261129090000_referrals_on_submit` | Applications can carry a Champion; a referral row is recorded |
+| `20261129090100_programme_forms` | Columns for the public organisation and Champion forms; new Champions start inactive |
 
 ## Access model in one paragraph
 

@@ -17,6 +17,7 @@ export type SubmitPayload = {
   consents: { purpose: string; text_version: string }[];
   application: {
     organisation_id: string | null;
+    champion_id: string | null;
     repayment_route: string;
     period_months: number;
     delivery: "delivery" | "collection";

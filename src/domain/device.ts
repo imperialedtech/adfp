@@ -43,6 +43,24 @@ export function devicePriced(device: Device): boolean {
   return isPriced(toPricedDevice(device));
 }
 
+export type PriceChangeInput = {
+  priceNaira: number;
+  monthly24Naira: number;
+  fixedMonthly: boolean;
+};
+
+/**
+ * Sanity checks before a price is saved. Returns a message for the administrator, or null when fine.
+ * The monthly figures are derived with a yearly rate (see pricing.ts), which cannot be negative.
+ */
+export function checkPriceChange(c: PriceChangeInput): string | null {
+  if (c.fixedMonthly) return c.monthly24Naira > 0 ? null : "A fixed monthly plan needs a monthly amount.";
+  if (c.priceNaira === 0 && c.monthly24Naira === 0) return null; // not priced yet: allowed
+  if (c.priceNaira <= 0 || c.monthly24Naira <= 0) return "Enter both the price and the 24-month monthly amount, or leave both at 0.";
+  if (c.monthly24Naira * 24 < c.priceNaira) return "The 24 monthly payments would add up to less than the price.";
+  return null;
+}
+
 /** Rounded monthly amount for each repayment period, or null when the device has no price yet. */
 export function monthlyByPeriod(device: Device): Record<number, number> | null {
   if (!devicePriced(device)) return null;

@@ -32,3 +32,22 @@ export function canManageTeam(role: StaffRole): boolean {
 export function canAddNotes(role: StaffRole): boolean {
   return canViewFullDetail(role);
 }
+
+/** Programme tools. Reading is wider than writing; only IET administrators change anything. */
+export function canManageProgramme(role: StaffRole): boolean {
+  return role === "iet_admin";
+}
+
+export function canReadOrganisations(role: StaffRole): boolean {
+  return role === "iet_admin" || role === "lotus_officer" || role === "partnerships";
+}
+
+/** Champions and the inbox hold contact details of people outside the application flow. */
+export function canReadChampionsAndInbox(role: StaffRole): boolean {
+  return role === "iet_admin" || role === "partnerships";
+}
+
+/** Repayment views need real amounts, so only roles with full application detail get them. */
+export function canViewRepayments(role: StaffRole): boolean {
+  return canViewFullDetail(role);
+}

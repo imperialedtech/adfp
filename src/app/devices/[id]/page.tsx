@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { registerInterestAction } from "@/app/programme/actions";
 import { AddToApplicationButton } from "@/components/bag";
+import { PublicForm } from "@/components/public-form";
 import { canApplyFor } from "@/domain/application";
 import { DeviceImage } from "@/components/device-image";
 import { monthlyByPeriod } from "@/domain/device";
@@ -78,6 +80,31 @@ export default async function DevicePage({ params }: Props) {
           <p className="mt-3 text-sm text-brand-muted">Cash price {formatNaira(device.price.priceNaira)}</p>
         )}
       </section>
+
+      {!canApplyFor(device) && (
+        <section aria-labelledby="interest" className="mt-8">
+          <h2 id="interest" className="text-lg font-extrabold text-brand-ink">
+            {device.retail ? "Register your interest" : "Request a quote"}
+          </h2>
+          <p className="mb-3 mt-1 text-brand-body">
+            {device.retail
+              ? "This device is not priced yet. Leave your number and we will text you when it is available."
+              : "Bulk and business orders are priced on request. Tell us what you need."}
+          </p>
+          <PublicForm
+            action={registerInterestAction}
+            extra={{ deviceId: device.id, kind: device.retail ? "device_interest" : "quote" }}
+            submitLabel={device.retail ? "Notify me" : "Request a quote"}
+            successTitle="Thanks, we have it"
+            successBody="We will be in touch soon."
+            fields={[
+              { name: "name", label: "Your name", autoComplete: "name" },
+              { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel" },
+              ...(device.retail ? [] : [{ name: "message", label: "What do you need? (how many, for what)", type: "textarea" as const }]),
+            ]}
+          />
+        </section>
+      )}
 
       <section aria-labelledby="specs" className="mt-8">
         <h2 id="specs" className="text-lg font-extrabold text-brand-ink">

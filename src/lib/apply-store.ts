@@ -35,6 +35,8 @@ export type ApplyState = {
   verifiedPhone: string;
   phoneToken: string;
   repayment: { staffId: string; payday: string };
+  /** Optional organisation or Champion code. */
+  referralCode: string;
   consent: { share: boolean; terms: boolean };
 };
 
@@ -62,6 +64,7 @@ export const INITIAL_STATE: ApplyState = {
   verifiedPhone: "",
   phoneToken: "",
   repayment: { staffId: "", payday: "" },
+  referralCode: "",
   consent: { share: false, terms: false },
 };
 

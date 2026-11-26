@@ -227,3 +227,25 @@ begin
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
+
+-- ---------------------------------------------------------------- Champion attribution
+do $$
+declare
+  champ uuid;
+  app_code text;
+begin
+  insert into public.champions (code, full_name, active) values ('CH-TEST1', 'Test Champion', true) returning id into champ;
+  app_code := public.submit_application(jsonb_build_object(
+    'customer', jsonb_build_object('full_name', 'Ref Tester', 'phone', '+2348055550001', 'state', 'Lagos', 'address', 'x', 'earning_type', 'business'),
+    'consents', '[]'::jsonb,
+    'application', jsonb_build_object('repayment_route', 'direct_debit', 'period_months', 12, 'delivery', 'delivery',
+                                      'delivery_address', 'x', 'champion_id', champ),
+    'items', jsonb_build_array(jsonb_build_object('device_id', 'test-dev', 'price_naira', 100000, 'monthly_naira', 9000))));
+  if (select count(*) from public.referrals r join public.applications a on a.id = r.application_id
+       where a.code = app_code and r.champion_id = champ) <> 1 then
+    raise exception 'referral was not recorded';
+  end if;
+  if (select champion_id from public.applications where code = app_code) <> champ then
+    raise exception 'application is not attributed to the Champion';
+  end if;
+end $$;

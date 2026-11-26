@@ -15,7 +15,8 @@
     "db:seed": "node --env-file=.env.local scripts/db.mjs seed",
     "db:test": "node --env-file=.env.local scripts/db.mjs test",
     "staff:create": "node --env-file=.env.local scripts/create-staff.mjs",
-    "test:portal": "node --env-file=.env.local scripts/e2e-portal.mjs"
+    "test:portal": "node --env-file=.env.local scripts/e2e-portal.mjs",
+    "test:programme": "node --env-file=.env.local scripts/e2e-programme.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

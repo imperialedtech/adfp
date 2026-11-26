@@ -12,10 +12,12 @@ export type QueueRow = {
   state: string;
   devices: string;
   masked: boolean;
+  periodMonths: number;
+  /** Total monthly payment. Null when the role sees masked data only. */
+  monthlyNaira: number | null;
 };
 
 export type ApplicationDetail = QueueRow & {
-  periodMonths: number;
   delivery: "delivery" | "collection";
   repaymentRoute: string | null;
   email: string | null;
@@ -101,6 +103,7 @@ function fromFull(r: FullRow): ApplicationDetail {
     devices: r.application_items.map((i) => i.devices.name).join(", "),
     masked: false,
     periodMonths: r.period_months,
+    monthlyNaira: r.application_items.reduce((sum, i) => sum + i.monthly_naira, 0),
     delivery: r.delivery,
     repaymentRoute: r.repayment_route,
     email: r.customers.email,
@@ -128,6 +131,7 @@ function fromMasked(r: MaskedRow): ApplicationDetail {
     devices: r.device_names ?? "",
     masked: true,
     periodMonths: r.period_months,
+    monthlyNaira: null,
     delivery: r.delivery,
     repaymentRoute: null,
     email: null,

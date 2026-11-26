@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
 import {
   finishMfaEnrolment,
@@ -12,6 +12,15 @@ import {
   verifyMfaCode,
   type EnrolStart,
 } from "@/server/auth/session";
+import {
+  changeDevicePrice,
+  setChampionActive,
+  setDeviceActive,
+  setLeadHandled,
+  setOrganisationStatus,
+  type MutationResult,
+} from "@/server/services/portal-programme";
+import type { OrganisationStatus } from "@/domain/programme";
 import {
   actOnApplication,
   addApplicationNote,
@@ -82,5 +91,44 @@ export async function setStaffDisabledAction(input: { userId: string; disabled: 
   const session = await requireStaff(["iet_admin"]);
   const res = await setStaffDisabled(session, input.userId, input.disabled);
   revalidatePath("/portal/team");
+  return res;
+}
+
+// ---------------------------------------------------------------- programme tools
+
+export async function setOrganisationStatusAction(input: { id: string; status: OrganisationStatus }): Promise<MutationResult> {
+  const session = await requireStaff(["iet_admin"]);
+  const res = await setOrganisationStatus(session, input.id, input.status);
+  revalidatePath("/portal/organisations");
+  return res;
+}
+
+export async function setChampionActiveAction(input: { id: string; active: boolean }): Promise<MutationResult> {
+  const session = await requireStaff(["iet_admin"]);
+  const res = await setChampionActive(session, input.id, input.active);
+  revalidatePath("/portal/champions");
+  return res;
+}
+
+export async function setLeadHandledAction(input: { id: string; handled: boolean }): Promise<MutationResult> {
+  const session = await requireStaff(["iet_admin", "partnerships"]);
+  const res = await setLeadHandled(session, input.id, input.handled);
+  revalidatePath("/portal/inbox");
+  return res;
+}
+
+export async function changePriceAction(input: unknown): Promise<MutationResult> {
+  const session = await requireStaff(["iet_admin"]);
+  const res = await changeDevicePrice(session, input);
+  if (res.ok) updateTag("devices"); // public pages show the new price on the next view
+  revalidatePath("/portal/devices");
+  return res;
+}
+
+export async function setDeviceActiveAction(input: { deviceId: string; active: boolean }): Promise<MutationResult> {
+  const session = await requireStaff(["iet_admin"]);
+  const res = await setDeviceActive(session, input.deviceId, input.active);
+  if (res.ok) updateTag("devices");
+  revalidatePath("/portal/devices");
   return res;
 }

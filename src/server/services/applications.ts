@@ -48,7 +48,10 @@ export async function submitApplication(raw: unknown): Promise<SubmitResult> {
   if (details.employerId && !(await programme.isActiveEmployer(details.employerId))) {
     return { ok: false, error: "employer_unknown" };
   }
-  const route = applicationRoute(details.earning, Boolean(details.employerId));
+  // An optional organisation or Champion code. An unknown code is ignored rather than blocking the application.
+  const referral = input.referralCode ? await programme.resolveReferralCode(input.referralCode) : null;
+  const organisationId = details.employerId ?? referral?.organisationId ?? null;
+  const route = applicationRoute(details.earning, Boolean(organisationId));
 
   const eligibility =
     input.answers && isComplete(input.answers)
@@ -72,7 +75,8 @@ export async function submitApplication(raw: unknown): Promise<SubmitResult> {
       { purpose: "terms_and_privacy", text_version: CONSENT_TEXT_VERSION },
     ],
     application: {
-      organisation_id: details.employerId ?? null,
+      organisation_id: organisationId,
+      champion_id: referral?.championId ?? null,
       repayment_route: route,
       period_months: input.months,
       delivery: input.delivery,

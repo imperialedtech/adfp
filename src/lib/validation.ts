@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { DELIVERY_METHODS } from "@/domain/application";
 import { LAUNCH_STATES, QUESTIONS } from "@/domain/eligibility";
+import { CHAMPION_REACH, ORG_REPAYMENT_ROUTES, ORG_SIZES, ORG_TYPES } from "@/domain/programme";
 import { REPAYMENT_PERIODS } from "@/domain/pricing";
 
 const text = (max: number) => z.string().trim().max(max);
@@ -46,8 +47,50 @@ export const applicationSchema = z
     phoneToken: required(600),
     repayment: z.object({ staffId: text(60).optional(), payday: text(60).optional() }),
     consents: z.object({ share: z.literal(true), terms: z.literal(true) }),
+    referralCode: text(40).optional(),
     answers: eligibilityAnswersSchema.optional(),
   })
   .refine((v) => v.delivery !== "collection" || v.locationId, { message: "Choose a collection point", path: ["locationId"] });
 
 export type ApplicationInput = z.infer<typeof applicationSchema>;
+
+// ---------------------------------------------------------------- public programme forms
+// `website` is a honeypot: real visitors never see or fill it, many bots do.
+const honeypot = z.string().max(0).optional();
+
+export const organisationSchema = z.object({
+  name: required(160),
+  type: z.enum(ORG_TYPES),
+  contactName: required(120),
+  contactPhone: required(20),
+  contactEmail: z.email().max(160),
+  size: z.enum(ORG_SIZES),
+  route: z.enum(ORG_REPAYMENT_ROUTES),
+  website: honeypot,
+});
+
+export const championSchema = z.object({
+  fullName: required(120),
+  phone: required(20),
+  organisationName: required(160),
+  state: required(60),
+  reach: z.enum(CHAMPION_REACH),
+  website: honeypot,
+});
+
+export const helpMessageSchema = z.object({
+  name: required(120),
+  phone: required(20),
+  topic: required(80),
+  message: required(1500),
+  website: honeypot,
+});
+
+export const interestSchema = z.object({
+  deviceId: z.string().regex(/^[a-z0-9-]+$/),
+  kind: z.enum(["device_interest", "quote"]),
+  name: required(120),
+  phone: required(20),
+  message: text(500).optional(),
+  website: honeypot,
+});

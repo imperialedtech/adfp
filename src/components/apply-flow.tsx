@@ -455,6 +455,18 @@ function DetailsStep({ s, employers }: { s: ApplyState; employers: Employer[] })
         )}
       </div>
 
+      <div className={card}>
+        <Field label="Organisation or Champion code (optional)">
+          <input
+            className={`${input} uppercase`}
+            autoComplete="off"
+            value={s.referralCode}
+            onChange={(e) => updateApply({ referralCode: e.target.value })}
+          />
+        </Field>
+        <p className="mt-1 text-xs text-brand-muted">If your employer, group or an ADFP Champion gave you a code, enter it here.</p>
+      </div>
+
       <fieldset className={`${card} flex flex-col gap-3`}>
         <b className="text-base">Verify your phone number</b>
         <div className="flex flex-wrap items-end gap-3">
@@ -653,6 +665,7 @@ function LotusStep({ s, chosen }: { s: ApplyState; chosen: Device[] }) {
           phoneToken: s.phoneToken,
           repayment: { staffId: s.repayment.staffId || undefined, payday: s.repayment.payday || undefined },
           consents: { share: s.consent.share, terms: s.consent.terms },
+          referralCode: s.referralCode.trim() || undefined,
           answers: Object.keys(s.answers).length === 4 ? s.answers : undefined,
         });
         if (res.ok) {
