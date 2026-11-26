@@ -93,11 +93,14 @@ begin
   -- T2 cannot read the base tables, only the masked view.
   if (select count(*) from public.applications) <> 0 then raise exception 't2_desk must not read applications'; end if;
   if (select count(*) from public.customers) <> 0 then raise exception 't2_desk must not read customers'; end if;
-  if (select customer_name from public.applications_masked limit 1) <> 'A** O*****' then
-    raise exception 'masked name is wrong: %', (select customer_name from public.applications_masked limit 1);
+  if (select customer_name from public.applications_masked where id = '20000000-0000-0000-0000-000000000001') <> 'A** O*****' then
+    raise exception 'masked name is wrong: %', (select customer_name from public.applications_masked where id = '20000000-0000-0000-0000-000000000001');
   end if;
-  if (select customer_phone from public.applications_masked limit 1) !~ '^0803\*+290$' then
-    raise exception 'masked phone is wrong: %', (select customer_phone from public.applications_masked limit 1);
+  if (select customer_phone from public.applications_masked where id = '20000000-0000-0000-0000-000000000001') !~ '^0803\*+290$' then
+    raise exception 'masked phone is wrong: %', (select customer_phone from public.applications_masked where id = '20000000-0000-0000-0000-000000000001');
+  end if;
+  if public.mask_phone('+2348031182290') <> '0803****290' then
+    raise exception 'canonical phone masked wrongly: %', public.mask_phone('+2348031182290');
   end if;
   -- And cannot do LOTUS's step.
   begin perform public.advance_application('20000000-0000-0000-0000-000000000001', 'approved');
