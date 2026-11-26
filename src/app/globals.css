@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+/* ADFP brand tokens, extracted from the reference design (design/adfp-website-design.html). */
+@theme inline {
+  --color-brand-indigo: #22128c;
+  --color-brand-indigo-dark: #16112e;
+  --color-brand-ink: #16112e;
+  --color-brand-body: #4e4a63;
+  --color-brand-muted: #6b6782;
+  --color-brand-line: #ece9f3;
+  --color-brand-soft: #f6f4fb;
+  --color-brand-lilac: #efebff;
+  --color-brand-red: #c8102e;
+  --color-brand-red-dark: #a50d26;
+  --color-brand-red-tint: #fde8ec;
+  --color-brand-teal: #0e7c7e;
+  --color-brand-teal-bright: #1fc7c9;
+  --color-brand-teal-tint: #e3f6f4;
+  --color-brand-orange: #c2410c;
+  --color-brand-orange-bright: #f5550a;
+  --color-brand-orange-tint: #ffede3;
+  --color-brand-gold: #ffc23d;
+  --color-brand-sand: #fff1d6;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: #ffffff;
+  color: var(--color-brand-ink);
+  font-family: var(--font-sans);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-brand-teal-bright);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
