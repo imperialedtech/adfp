@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { DeviceImage } from "@/components/device-image";
 import { monthlyByPeriod } from "@/domain/device";
 import { formatNaira } from "@/domain/pricing";
 import { getDevice, listDevices } from "@/server/services/catalogue";
@@ -22,9 +23,33 @@ export default async function DevicePage({ params }: Props) {
 
   return (
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12">
-      <p className="text-sm font-bold text-brand-muted">{device.categoryLabel}</p>
-      <h1 className="text-3xl font-extrabold text-brand-indigo">{device.name}</h1>
-      <p className="mt-2 max-w-2xl text-brand-body">{device.shortDescription}</p>
+      <div className="grid items-center gap-8 md:grid-cols-2">
+        <div className="overflow-hidden rounded-3xl">
+          <DeviceImage device={device} heightClass="h-72 sm:h-96" priority />
+        </div>
+        <div>
+          {device.flag && (
+            <span
+              className="mb-3 inline-block rounded-full px-3 py-1 text-xs font-extrabold text-white"
+              style={{ background: device.flagColor ?? "var(--color-brand-indigo)" }}
+            >
+              {device.flag}
+            </span>
+          )}
+          <p className="text-sm font-bold text-brand-muted">{device.categoryLabel}</p>
+          <h1 className="text-3xl font-extrabold text-brand-indigo">{device.name}</h1>
+          <p className="mt-2 text-brand-body">{device.shortDescription}</p>
+          {device.goodFor.length > 0 && (
+            <ul className="mt-4 flex flex-wrap gap-2">
+              {device.goodFor.map((g) => (
+                <li key={g} className="rounded-full bg-brand-lilac px-3 py-1 text-sm font-bold text-brand-indigo">
+                  {g}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
 
       <section aria-labelledby="pay" className="mt-8 rounded-3xl bg-brand-lilac p-6">
         <h2 id="pay" className="text-lg font-extrabold text-brand-ink">

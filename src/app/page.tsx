@@ -4,6 +4,7 @@ import { HOME_STEPS, SECTORS } from "@/content/site";
 import { formatNaira } from "@/domain/pricing";
 import { monthlyByPeriod } from "@/domain/device";
 import { listDevices } from "@/server/services/catalogue";
+import Image from "next/image";
 import Link from "next/link";
 
 export default async function Home() {
@@ -18,7 +19,8 @@ export default async function Home() {
     <main className="flex-1">
       {/* Hero */}
       <section className="bg-brand-soft px-5 py-16 sm:py-24">
-        <div className="mx-auto flex max-w-6xl flex-col gap-6">
+        <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1.2fr_1fr]">
+         <div className="flex flex-col gap-6">
           <span className="w-fit rounded-full bg-brand-teal-tint px-3 py-1 text-sm font-extrabold text-brand-teal">
             Now open to working Nigerians in every sector
           </span>
@@ -47,6 +49,17 @@ export default async function Home() {
               <span className="ml-2 text-xs text-brand-lilac">sample figure</span>
             </p>
           )}
+         </div>
+          <div className="relative hidden h-[28rem] overflow-hidden rounded-3xl lg:block">
+            <Image
+              src="/images/office.webp"
+              alt="Three women working on laptops around an office table"
+              fill
+              priority
+              sizes="40vw"
+              className="object-cover"
+            />
+          </div>
         </div>
       </section>
 
@@ -124,6 +137,21 @@ export default async function Home() {
           Salaried or self-employed, in a classroom, a shop or online. If you earn a regular income, there is a way to
           repay.
         </p>
+        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {[
+            ["teacher.webp", "A teacher in front of her class", "Teachers and lecturers"],
+            ["man.webp", "A young man working on a laptop", "Office and company staff"],
+            ["creator.webp", "A smiling man holding a laptop", "Freelancers and creators"],
+            ["child.webp", "A child laughing while using a tablet", "Parents buying for school"],
+          ].map(([file, alt, caption]) => (
+            <figure key={file} className="relative h-56 overflow-hidden rounded-3xl bg-brand-sand">
+              <Image src={`/images/${file}`} alt={alt} fill sizes="(min-width: 768px) 25vw, 50vw" className="object-cover" />
+              <figcaption className="absolute inset-x-0 bottom-0 bg-brand-indigo-dark/80 px-3 py-2 text-sm font-bold text-white">
+                {caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
         <ul className="mt-8 flex flex-wrap gap-3">
           {SECTORS.map((s) => (
             <li key={s.label} className="rounded-full px-4 py-2 font-bold" style={{ background: s.bg, color: s.fg }}>

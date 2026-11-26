@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { type Device, monthlyByPeriod } from "@/domain/device";
 import { formatNaira } from "@/domain/pricing";
+import { DeviceImage } from "@/components/device-image";
 
 export function DeviceCard({ device }: { device: Device }) {
   const monthly = monthlyByPeriod(device);
@@ -9,12 +10,7 @@ export function DeviceCard({ device }: { device: Device }) {
       href={`/devices/${device.id}`}
       className="flex flex-col overflow-hidden rounded-3xl border border-brand-line bg-white transition hover:shadow-lg"
     >
-      <div
-        className="flex h-44 items-center justify-center text-lg font-extrabold text-brand-indigo/60"
-        style={{ background: device.tintColor ?? "var(--color-brand-soft)" }}
-      >
-        {device.categoryLabel}
-      </div>
+      <DeviceImage device={device} />
       <div className="flex flex-1 flex-col gap-2 p-5">
         {device.flag && (
           <span
