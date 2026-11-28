@@ -85,7 +85,6 @@ export function PartnerCards() {
         <article
           key={p.name}
           className="lift flex flex-col gap-4 rounded-3xl border border-brand-line bg-white p-6"
-          style={{ borderTop: `6px solid ${p.color}` }}
         >
           <h3 className="text-xl font-extrabold text-brand-ink">{p.name}</h3>
           <span

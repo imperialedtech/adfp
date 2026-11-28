@@ -20,7 +20,7 @@ const STEPS: { id: ApplyStep; label: string }[] = [
   { id: "review", label: "Your device" },
   { id: "details", label: "Your details" },
   { id: "repayment", label: "Repayment" },
-  { id: "lotus", label: "LOTUS Bank" },
+  { id: "lotus", label: "Send" },
 ];
 
 const DELIVERY_OPTIONS = [
@@ -511,8 +511,8 @@ function RepaymentStep({ s, q, employers }: { s: ApplyState; q: Quote | null; em
           <>
             <b className="text-lg">LOTUS Bank direct debit</b>
             <p className="mt-2 text-brand-body">
-              {formatNaira(q?.monthlyTotal ?? 0)} is collected from your account on the same day each month. You will
-              choose the account and set up the mandate on LOTUS Bank’s secure page.
+              {formatNaira(q?.monthlyTotal ?? 0)} is collected from your account each month. LOTUS Bank sets it up with
+              you after approval.
             </p>
             {s.details.earning === "salary" && (
               <p className="mt-3 rounded-xl bg-brand-sand p-3 text-sm">
@@ -554,7 +554,7 @@ function RepaymentStep({ s, q, employers }: { s: ApplyState; q: Quote | null; em
           ← Back
         </Link>
         <button type="submit" className={btnPrimary}>
-          Continue to LOTUS Bank →
+          Continue →
         </button>
       </div>
     </form>

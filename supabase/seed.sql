@@ -123,3 +123,8 @@ begin
     end if;
   end loop;
 end $$;
+
+-- The placeholder phone price above is a fixed monthly plan; make it orderable too (it was a quote-only device).
+update public.devices set retail = true
+where id = 'h6033e'
+  and exists (select 1 from public.device_prices where device_id = 'h6033e' and effective_to is null and fixed_monthly and stock = 'in_stock');

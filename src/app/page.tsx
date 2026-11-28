@@ -1,4 +1,5 @@
-import { Band, ButtonLink, FaqList, Kicker, PartnerCards } from "@/components/page-parts";
+import { Band, ButtonLink, FaqList, Kicker } from "@/components/page-parts";
+import { PartnerMarquee } from "@/components/partner-marquee";
 import { DeviceCard } from "@/components/device-card";
 import { Reveal } from "@/components/reveal";
 import { HOME_STEPS, SECTORS } from "@/content/site";
@@ -39,11 +40,6 @@ export default async function Home() {
                 See devices and prices
               </ButtonLink>
             </div>
-            <ul className="rise flex flex-wrap gap-x-6 gap-y-1 text-sm font-bold text-brand-ink" style={{ "--d": "320ms" } as React.CSSProperties}>
-              <li>✓ Takes 2 minutes</li>
-              <li>✓ No collateral</li>
-              <li>✓ 1-year warranty</li>
-            </ul>
           </div>
 
           <div className="pop relative mx-auto h-80 w-full max-w-md sm:h-[28rem] lg:max-w-none" style={{ "--d": "200ms" } as React.CSSProperties}>
@@ -71,22 +67,11 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Partners strip */}
-      <section className="border-y border-brand-line px-5 py-7">
-        <Reveal className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-5">
-          <span className="text-sm font-bold text-brand-body">Three partners, one offer</span>
-          <ul className="flex flex-wrap items-center gap-x-10 gap-y-4">
-            {[
-              ["IET.png", "Imperial EdTech", "Devices", 150, 25],
-              ["LOTUS.svg", "LOTUS Bank", "Financing", 70, 28],
-              ["T2.svg", "T2 Mobile", "SIM and data", 44, 35],
-            ].map(([file, name, role, w, h]) => (
-              <li key={name as string} className="flex items-center gap-3">
-                <Image src={`/images/${file}`} alt={name as string} width={w as number} height={h as number} unoptimized className="h-7 w-auto" />
-                <span className="hidden text-xs text-brand-muted sm:block">{role}</span>
-              </li>
-            ))}
-          </ul>
+      {/* Partners */}
+      <section aria-label="Our partners" className="border-y border-brand-line py-8">
+        <Reveal>
+          <p className="mb-4 text-center text-sm font-bold text-brand-body">Three partners, one offer</p>
+          <PartnerMarquee />
         </Reveal>
       </section>
 
@@ -147,6 +132,30 @@ export default async function Home() {
         </p>
       </Band>
 
+      {/* Guarantees */}
+      <Band>
+        <Reveal>
+          <Kicker>Every device comes with</Kicker>
+        </Reveal>
+        <ul className="mt-6 grid gap-5 md:grid-cols-3">
+          {[
+            ["1", "year warranty", "Local repairs and support.", "#FDE8EC", "#C8102E"],
+            ["SIM", "and data included", "Ready to use on day one.", "#FFEDE3", "#C2410C"],
+            ["0", "collateral needed", "No guarantor either.", "#E3F6F4", "#0B6466"],
+          ].map(([big, title, line, bg, fg], i) => (
+            <Reveal as="li" key={title} delay={i * 90} className="flex">
+              <div className="lift flex w-full items-center gap-5 rounded-3xl p-6" style={{ background: bg }}>
+                <span className="text-5xl font-extrabold leading-none" style={{ color: fg }}>{big}</span>
+                <span>
+                  <b className="block text-lg text-brand-ink">{title}</b>
+                  <span className="text-brand-body">{line}</span>
+                </span>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
+      </Band>
+
       {/* Who it's for */}
       <Band>
         <Kicker color="var(--color-brand-orange)">Who it’s for</Kicker>
@@ -194,15 +203,6 @@ export default async function Home() {
             <ButtonLink href="/eligibility">Start the check →</ButtonLink>
           </div>
         </Reveal>
-      </Band>
-
-      {/* Partners */}
-      <Band>
-        <Kicker color="var(--color-brand-indigo)">The partnership</Kicker>
-        <h2 className="mb-8 mt-1 max-w-2xl text-3xl font-extrabold text-brand-ink">
-          Who does what.
-        </h2>
-        <Reveal><PartnerCards /></Reveal>
       </Band>
 
       {/* Champions */}

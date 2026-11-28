@@ -1,6 +1,7 @@
 import "server-only";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { serverEnv } from "@/lib/env";
 
 /**
@@ -36,6 +37,7 @@ export function decodeCustomerSession(value: string | undefined, now = Date.now(
 
 /** The verified phone number of the signed-in customer, or null. */
 export async function getCustomerPhone(): Promise<string | null> {
+  await connection(); // per-visitor and time-dependent: always render at request time
   return decodeCustomerSession((await cookies()).get(COOKIE)?.value);
 }
 

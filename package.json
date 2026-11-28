@@ -15,6 +15,7 @@
     "db:seed": "node --env-file=.env.local scripts/db.mjs seed",
     "db:test": "node --env-file=.env.local scripts/db.mjs test",
     "staff:create": "node --env-file=.env.local scripts/create-staff.mjs",
+    "test:smoke": "node scripts/smoke.mjs",
     "test:portal": "node --env-file=.env.local scripts/e2e-portal.mjs",
     "test:programme": "node --env-file=.env.local scripts/e2e-programme.mjs"
   },
