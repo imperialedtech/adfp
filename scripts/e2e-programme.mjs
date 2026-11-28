@@ -84,6 +84,22 @@ try {
   await admin.from("customers").delete().eq("id", appCust.id);
   check("iet deletes an unused device", ((await iet.from("devices").delete().eq("id", added).select("id")).data ?? []).length === 1);
 
+  // ---- admin overview queries (the same selects the page uses)
+  const ev = await iet.from("application_events").select("id, from_status, to_status, actor_role, source, created_at, applications(code)").order("id", { ascending: false }).limit(5);
+  check("iet can load recent application activity", ev.error === null, ev.error?.message);
+  const au = await iet.from("audit_log").select("id, actor_role, action, entity, entity_id, created_at").order("id", { ascending: false }).limit(5);
+  check("iet can read the audit log", au.error === null && Array.isArray(au.data), au.error?.message);
+  const heads = await Promise.all([
+    iet.from("applications").select("id", { count: "exact", head: true }),
+    iet.from("leads").select("id", { count: "exact", head: true }).eq("handled", false),
+    iet.from("organisations").select("id", { count: "exact", head: true }).eq("status", "pending"),
+    iet.from("device_prices").select("id", { count: "exact", head: true }).is("effective_to", null).eq("stock", "out_of_stock"),
+  ]);
+  check("iet can count applications, messages, organisations and stock", heads.every((r) => r.error === null), heads.map((r) => r.error?.message).join());
+  for (const [name, cl] of [["lotus", lotus], ["t2", t2], ["partnerships", partner]]) {
+    const r = await cl.from("audit_log").select("id").limit(1);
+    check(`${name} cannot read the audit log`, (r.data ?? []).length === 0);
+  }
   check("iet can write programme actions to the audit log", (await iet.rpc("log_audit", { p_action: "e2e_programme", p_entity: "device", p_entity_id: device })).error === null);
 } finally {
   await admin.from("device_prices").delete().eq("device_id", "e2e-device");

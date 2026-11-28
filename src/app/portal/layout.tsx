@@ -44,6 +44,7 @@ async function PortalBar() {
         <nav aria-label="Portal" className="flex flex-wrap items-center gap-5 font-bold">
           <span className="text-brand-teal-bright">Partner portal</span>
           <Link href="/portal">Overview</Link>
+          {canManageTeam(session.role) && <Link href="/portal/admin">Admin</Link>}
           <Link href="/portal/applications">Applications</Link>
           {canManageProgramme(session.role) && <Link href="/portal/devices">Devices</Link>}
           {canReadOrganisations(session.role) && <Link href="/portal/organisations">Organisations</Link>}

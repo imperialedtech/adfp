@@ -82,4 +82,36 @@ export const customerAccounts = {
       .maybeSingle();
     return !error && Boolean(data);
   },
+
+  /** For the admin overview: how many accounts exist and the newest ones, with how many applications each has. */
+  async listForAdmin(limit: number): Promise<{ total: number; recent: AdminAccountRow[] }> {
+    const supabase = createAdminClient();
+    const { count } = await supabase.from("customer_accounts").select("id", { count: "exact", head: true });
+    const { data, error } = await supabase
+      .from("customer_accounts")
+      .select("id, email, full_name, created_at, last_login_at, customer_account_applications(application_id)")
+      .order("created_at", { ascending: false })
+      .limit(limit);
+    if (error) throw new Error(`Could not list accounts: ${error.message}`);
+    return {
+      total: count ?? 0,
+      recent: (data ?? []).map((r) => ({
+        id: r.id,
+        email: r.email,
+        fullName: r.full_name,
+        createdAt: r.created_at,
+        lastLoginAt: r.last_login_at,
+        applications: (r.customer_account_applications as unknown[]).length,
+      })),
+    };
+  },
+};
+
+export type AdminAccountRow = {
+  id: string;
+  email: string;
+  fullName: string;
+  createdAt: string;
+  lastLoginAt: string | null;
+  applications: number;
 };
