@@ -40,9 +40,9 @@ export function quote(devices: Device[], months: number): Quote {
   };
 }
 
-/** A device can be added to an application only when it is priced and retail. */
+/** A device can be added to an application only when it is priced, retail and in stock. */
 export function canApplyFor(device: Device): boolean {
-  return device.retail && devicePriced(device);
+  return device.retail && devicePriced(device) && device.price.stock === "in_stock";
 }
 
 export type EarningType = "salary" | "business";

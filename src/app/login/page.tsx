@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { CustomerLoginForm } from "@/components/login-form";
@@ -19,6 +20,12 @@ export default function LoginPage() {
         <Suspense fallback={null}>
           <Gate />
         </Suspense>
+        <p className="mt-6 max-w-md text-sm text-brand-muted">
+          No account to create. Your account opens when you apply: log in with the code from your confirmation.{" "}
+          <Link href="/devices" className="font-extrabold text-brand-indigo">
+            Browse devices
+          </Link>
+        </p>
       </section>
     </main>
   );

@@ -9,11 +9,7 @@ export default async function DevicesPage() {
   const devices = await listDevices();
   return (
     <main className="flex-1">
-      <PageHead
-        kicker="Devices"
-        title="Choose your device"
-        intro="T2 SIM and data included. Amounts are indicative."
-      />
+      <PageHead kicker="Shop" title="Devices" intro="T2 SIM and data included. Pay monthly." />
       <div className="mx-auto w-full max-w-6xl px-5 pb-16 pt-2">
         <DeviceBrowser devices={devices} />
       </div>

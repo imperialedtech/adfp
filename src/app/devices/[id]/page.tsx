@@ -4,6 +4,7 @@ import { Reveal } from "@/components/reveal";
 import { notFound } from "next/navigation";
 import { registerInterestAction } from "@/app/programme/actions";
 import { AddToApplicationButton } from "@/components/bag";
+import { StockBadge } from "@/components/device-card";
 import { PublicForm } from "@/components/public-form";
 import { canApplyFor } from "@/domain/application";
 import { DeviceImage } from "@/components/device-image";
@@ -45,7 +46,10 @@ export default async function DevicePage({ params }: Props) {
               {device.flag}
             </span>
           )}
-          <p className="text-sm font-bold text-brand-muted">{device.categoryLabel}</p>
+          <div className="flex items-center gap-3">
+            <p className="text-sm font-bold text-brand-muted">{device.categoryLabel}</p>
+            <StockBadge stock={device.price.stock} />
+          </div>
           <h1 className="text-3xl font-extrabold text-brand-indigo">{device.name}</h1>
           <p className="mt-2 text-brand-body">{device.shortDescription}</p>
           {canApplyFor(device) && (
@@ -96,12 +100,14 @@ export default async function DevicePage({ params }: Props) {
       {!canApplyFor(device) && (
         <section aria-labelledby="interest" className="mt-8">
           <h2 id="interest" className="text-lg font-extrabold text-brand-ink">
-            {device.retail ? "Register your interest" : "Request a quote"}
+            {!device.retail ? "Request a quote" : device.price.stock === "out_of_stock" ? "Out of stock" : "Register your interest"}
           </h2>
           <p className="mb-3 mt-1 text-brand-body">
-            {device.retail
-              ? "This device is not priced yet. Leave your number and we will text you when it is available."
-              : "Bulk and business orders are priced on request. Tell us what you need."}
+            {!device.retail
+              ? "Bulk and business orders are priced on request. Tell us what you need."
+              : device.price.stock === "out_of_stock"
+                ? "Leave your number and we will tell you when it is back."
+                : "Not available to order yet. Leave your number and we will tell you when it is."}
           </p>
           <PublicForm
             action={registerInterestAction}

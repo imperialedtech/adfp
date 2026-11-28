@@ -12,7 +12,7 @@ function Card({ item }: { item: (typeof ITEMS)[number] }) {
       tabIndex={0}
       className="group relative flex h-36 w-72 flex-none flex-col items-center justify-center gap-2 overflow-hidden rounded-3xl border border-brand-line bg-white px-6 text-center outline-offset-4 transition duration-300 hover:-translate-y-1 hover:border-brand-indigo/30 hover:shadow-xl hover:shadow-brand-indigo/10 focus-visible:-translate-y-1"
     >
-      <Image src={`/images/${item.file}`} alt={item.name} width={item.w} height={item.h} unoptimized className="h-9 w-auto max-w-[12rem] object-contain transition-transform duration-300 group-hover:-translate-y-1 group-focus-visible:-translate-y-1" />
+      <Image src={`/images/${item.file}`} alt={item.name} width={item.w} height={item.h} unoptimized loading="eager" className="h-9 w-auto max-w-[12rem] object-contain transition-transform duration-300 group-hover:-translate-y-1 group-focus-visible:-translate-y-1" />
       <span className="text-sm font-extrabold text-brand-ink">{item.name}</span>
       <span className="absolute inset-x-0 bottom-0 translate-y-full bg-brand-indigo px-4 py-2 text-sm font-bold text-white transition-transform duration-300 group-hover:translate-y-0 group-focus-visible:translate-y-0 [@media(hover:none)]:translate-y-0">
         {item.line}

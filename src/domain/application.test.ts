@@ -58,6 +58,8 @@ describe("canApplyFor", () => {
     expect(canApplyFor(device())).toBe(true);
     expect(canApplyFor(device({ priceNaira: 0, monthly24Naira: 0 }))).toBe(false);
     expect(canApplyFor({ ...device(), retail: false })).toBe(false);
+    expect(canApplyFor(device({ stock: "out_of_stock" }))).toBe(false);
+    expect(canApplyFor(device({ stock: "coming_soon" }))).toBe(false);
   });
 });
 

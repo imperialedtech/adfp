@@ -1,5 +1,7 @@
 import Link from "next/link";
+import Image from "next/image";
 import { FAQ, PARTNERS } from "@/content/site";
+import { PARTNER_LOGOS } from "@/content/logos";
 
 export function PageHead({ kicker, title, intro }: { kicker: string; title: string; intro?: string }) {
   return (
@@ -86,6 +88,12 @@ export function PartnerCards() {
           key={p.name}
           className="lift flex flex-col gap-4 rounded-3xl border border-brand-line bg-white p-6"
         >
+          {(() => {
+            const logo = PARTNER_LOGOS.find((l) => l.name === p.name);
+            return logo ? (
+              <Image src={`/images/${logo.file}`} alt="" width={logo.w} height={logo.h} unoptimized loading="eager" className="h-9 w-auto self-start object-contain" />
+            ) : null;
+          })()}
           <h3 className="text-xl font-extrabold text-brand-ink">{p.name}</h3>
           <span
             className="w-fit rounded-full px-3 py-1 text-sm font-extrabold"

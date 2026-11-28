@@ -17,7 +17,7 @@ const check = (name, ok, extra = "") => {
 const pages = [
   ["/", "Get the device you need now"],
   ["/eligibility", "See if you qualify"],
-  ["/devices", "Choose your device"],
+  ["/devices", "Search devices"],
   ["/devices/aelia", "Rev Aelia"],
   ["/how-it-works", "How ADFP works"],
   ["/partners", "Three partners"],

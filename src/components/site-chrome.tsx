@@ -1,4 +1,6 @@
+import Image from "next/image";
 import Link from "next/link";
+import { PARTNER_LOGOS } from "@/content/logos";
 import { BagLink } from "@/components/bag";
 import { MobileMenu } from "@/components/mobile-menu";
 
@@ -96,6 +98,14 @@ export function SiteFooter() {
           ))}
         </div>
         <hr className="border-white/10" />
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-xs font-bold text-brand-lilac">Our partners</span>
+          {PARTNER_LOGOS.map((l) => (
+            <Link key={l.name} href="/partners" className="flex h-12 items-center rounded-xl bg-white px-4">
+              <Image src={`/images/${l.file}`} alt={l.name} width={l.w} height={l.h} unoptimized loading="eager" className="h-6 w-auto object-contain" />
+            </Link>
+          ))}
+        </div>
         <div className="flex flex-wrap justify-between gap-4 text-xs leading-relaxed">
           <p className="max-w-3xl">
             Credit by LOTUS Bank, subject to approval. Monthly amounts are indicative. Devices by Imperial EdTech. SIM and
