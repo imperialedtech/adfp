@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ButtonLink, PageHead } from "@/components/page-parts";
+import { Reveal } from "@/components/reveal";
 import { HOW_IT_WORKS } from "@/content/site";
 import { monthlyByPeriod } from "@/domain/device";
 import { formatNaira } from "@/domain/pricing";
@@ -20,8 +21,8 @@ export default async function HowItWorksPage() {
       />
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-12">
         <ol className="flex flex-col gap-5">
-          {HOW_IT_WORKS.map((s) => (
-            <li key={s.n} className="flex gap-5 rounded-3xl border border-brand-line bg-white p-6">
+          {HOW_IT_WORKS.map((s, i) => (
+            <Reveal as="li" key={s.n} delay={i * 60} className="lift flex gap-5 rounded-3xl border border-brand-line bg-white p-6">
               <span
                 className="flex h-11 w-11 flex-none items-center justify-center rounded-xl font-extrabold text-white"
                 style={{ background: s.color }}
@@ -40,7 +41,7 @@ export default async function HowItWorksPage() {
                 </div>
                 <p className="mt-2 text-brand-body">{s.body}</p>
               </div>
-            </li>
+            </Reveal>
           ))}
         </ol>
 

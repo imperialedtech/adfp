@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { Reveal } from "@/components/reveal";
 import { DeviceCard } from "@/components/device-card";
 import type { Device, DeviceCategory } from "@/domain/device";
 
@@ -26,7 +27,7 @@ export function DeviceBrowser({ devices }: { devices: Device[] }) {
             type="button"
             aria-pressed={tab === t.id}
             onClick={() => setTab(t.id)}
-            className={`rounded-full px-4 py-2 text-sm font-extrabold ${
+            className={`rounded-full px-4 py-2 text-sm font-extrabold transition active:scale-95 ${
               tab === t.id ? "bg-brand-indigo text-white" : "bg-brand-lilac text-brand-indigo hover:bg-brand-line"
             }`}
           >
@@ -38,9 +39,12 @@ export function DeviceBrowser({ devices }: { devices: Device[] }) {
         {shown.length} devices shown
       </p>
       <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {shown.map((d) => (
-          <DeviceCard key={d.id} device={d} />
+        {shown.map((d, i) => (
+          <Reveal key={d.id} delay={(i % 3) * 80}>
+            <DeviceCard device={d} />
+          </Reveal>
         ))}
+        {shown.length === 0 && <p className="text-brand-muted">No devices in this group yet.</p>}
       </div>
     </>
   );

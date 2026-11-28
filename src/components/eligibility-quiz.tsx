@@ -55,9 +55,10 @@ export function EligibilityQuiz() {
             aria-label="Progress"
             className="mt-2 h-2 overflow-hidden rounded-full bg-brand-line"
           >
-            <div className="h-2 rounded-full bg-brand-teal" style={{ width: `${Math.max(6, pct)}%` }} />
+            <div className="h-2 rounded-full bg-brand-teal transition-all duration-500 ease-out" style={{ width: `${Math.max(6, pct)}%` }} />
           </div>
         </div>
+        <div key={qi} className="rise flex flex-col gap-5">
         <h2 id="q" className="text-2xl font-extrabold text-brand-ink">
           {q.text}
         </h2>
@@ -70,13 +71,14 @@ export function EligibilityQuiz() {
               role="radio"
               aria-checked={picked === o.value}
               onClick={() => updateApply((s) => ({ answers: { ...s.answers, [q.key]: o.value } }))}
-              className={`rounded-2xl border-2 px-4 py-3 text-left font-bold ${
+              className={`rounded-2xl border-2 px-4 py-3 text-left font-bold transition active:scale-[0.98] ${
                 picked === o.value ? "border-brand-teal bg-brand-teal-tint text-brand-ink" : "border-brand-line hover:border-brand-indigo"
               }`}
             >
               {o.label}
             </button>
           ))}
+        </div>
         </div>
         <div className="mt-2 flex items-center justify-between">
           {qi === 0 ? (
@@ -92,7 +94,7 @@ export function EligibilityQuiz() {
             type="button"
             disabled={!picked}
             onClick={() => (qi === QUESTIONS.length - 1 ? setDone(true) : updateApply({ question: qi + 1 }))}
-            className="rounded-full bg-brand-red px-6 py-3 font-extrabold text-white hover:bg-brand-red-dark disabled:opacity-40"
+            className="rounded-full bg-brand-red px-6 py-3 font-extrabold text-white transition hover:bg-brand-red-dark active:scale-95 disabled:opacity-40"
           >
             {qi === QUESTIONS.length - 1 ? "See my result →" : "Next →"}
           </button>
@@ -111,7 +113,7 @@ function Result({ answers, onRestart }: { answers: Answers; onRestart: () => voi
     ["State", answerLabel("state", answers.state)],
   ];
   return (
-    <div className="rounded-3xl bg-white p-6 sm:p-10">
+    <div className="pop rounded-3xl bg-white p-6 sm:p-10">
       <span className="rounded-full bg-brand-teal-tint px-3 py-1 text-sm font-extrabold text-brand-teal">✓ You may qualify</span>
       <h2 className="mt-4 text-3xl font-extrabold text-brand-ink">Good news. There’s a way for you to get a device.</h2>
       <dl className="mt-6 divide-y divide-brand-line">

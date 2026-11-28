@@ -78,7 +78,28 @@ html {
 .lift { transition: transform 0.25s ease, box-shadow 0.25s ease; }
 .lift:hover { transform: translateY(-4px); box-shadow: 0 14px 30px -12px rgba(34, 18, 140, 0.25); }
 
+@keyframes ring {
+  0% { box-shadow: 0 0 0 0 rgba(34, 18, 140, 0.35); }
+  100% { box-shadow: 0 0 0 12px rgba(34, 18, 140, 0); }
+}
+.ring { animation: ring 1.8s ease-out infinite; }
+
+/* Form fields: a clear teal focus state instead of the browser default. */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  border-color: var(--color-brand-teal);
+  box-shadow: 0 0 0 4px rgba(31, 199, 201, 0.2);
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .ring { animation: none; }
   html { scroll-behavior: auto; }
   .rise, .pop, .float, .drift { animation: none; }
   .lift:hover { transform: none; }

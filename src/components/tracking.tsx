@@ -42,7 +42,7 @@ export function Timeline({
                   s.state === "done"
                     ? "bg-brand-teal text-white"
                     : s.state === "now"
-                      ? "bg-brand-indigo text-white"
+                      ? "ring bg-brand-indigo text-white"
                       : "bg-brand-line text-brand-muted"
                 }`}
               >

@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { Reveal } from "@/components/reveal";
 import { notFound } from "next/navigation";
 import { registerInterestAction } from "@/app/programme/actions";
 import { AddToApplicationButton } from "@/components/bag";
@@ -26,12 +28,15 @@ export default async function DevicePage({ params }: Props) {
   const monthly = monthlyByPeriod(device);
 
   return (
-    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-12">
+    <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">
+      <Link href="/devices" className="rise mb-5 inline-block text-sm font-extrabold text-brand-indigo transition hover:-translate-x-0.5">
+        ← All devices
+      </Link>
       <div className="grid items-center gap-8 md:grid-cols-2">
-        <div className="overflow-hidden rounded-3xl">
+        <div className="pop overflow-hidden rounded-3xl shadow-xl shadow-brand-indigo/10">
           <DeviceImage device={device} heightClass="h-72 sm:h-96" priority />
         </div>
-        <div>
+        <div className="rise" style={{ "--d": "100ms" } as React.CSSProperties}>
           {device.flag && (
             <span
               className="mb-3 inline-block rounded-full px-3 py-1 text-xs font-extrabold text-white"
@@ -48,6 +53,11 @@ export default async function DevicePage({ params }: Props) {
               <AddToApplicationButton deviceId={device.id} />
             </div>
           )}
+          <ul className="mt-5 grid gap-1 text-sm font-bold text-brand-ink">
+            <li>✓ T2 SIM and data included</li>
+            <li>✓ Set up by IET before it reaches you</li>
+            <li>✓ No collateral</li>
+          </ul>
           {device.goodFor.length > 0 && (
             <ul className="mt-4 flex flex-wrap gap-2">
               {device.goodFor.map((g) => (
@@ -60,14 +70,15 @@ export default async function DevicePage({ params }: Props) {
         </div>
       </div>
 
-      <section aria-labelledby="pay" className="mt-8 rounded-3xl bg-brand-lilac p-6">
+      <Reveal as="section" className="mt-8 rounded-3xl bg-brand-lilac p-6">
+        <div role="group" aria-labelledby="pay">
         <h2 id="pay" className="text-lg font-extrabold text-brand-ink">
           Monthly payment
         </h2>
         {monthly ? (
           <dl className="mt-3 grid gap-4 sm:grid-cols-3">
             {Object.entries(monthly).map(([months, amount]) => (
-              <div key={months} className="rounded-2xl bg-white p-4">
+              <div key={months} className="lift rounded-2xl bg-white p-4">
                 <dt className="text-sm text-brand-muted">{months} months</dt>
                 <dd className="text-xl font-extrabold text-brand-indigo">{formatNaira(amount)}</dd>
               </div>
@@ -79,7 +90,8 @@ export default async function DevicePage({ params }: Props) {
         {device.price.priceNaira > 0 && (
           <p className="mt-3 text-sm text-brand-muted">Cash price {formatNaira(device.price.priceNaira)}</p>
         )}
-      </section>
+        </div>
+      </Reveal>
 
       {!canApplyFor(device) && (
         <section aria-labelledby="interest" className="mt-8">

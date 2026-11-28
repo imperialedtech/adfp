@@ -10,7 +10,7 @@ export function ApplicationProgress({ app, showRepayments = false }: { app: Trac
   const delivered = app.events.find((e) => e.status === "delivered");
 
   return (
-    <article className="flex flex-col gap-5 rounded-3xl border border-brand-line bg-white p-6">
+    <article className="rise flex flex-col gap-5 rounded-3xl border border-brand-line bg-white p-6">
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-sm text-brand-muted">Application</p>

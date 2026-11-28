@@ -3,11 +3,12 @@ import { FAQ, PARTNERS } from "@/content/site";
 
 export function PageHead({ kicker, title, intro }: { kicker: string; title: string; intro?: string }) {
   return (
-    <section className="bg-brand-soft px-5 py-12">
-      <div className="mx-auto max-w-6xl">
-        <p className="text-sm font-extrabold uppercase tracking-wide text-brand-teal">{kicker}</p>
-        <h1 className="mt-1 text-3xl font-extrabold text-brand-indigo sm:text-4xl">{title}</h1>
-        {intro && <p className="mt-3 max-w-2xl text-lg text-brand-body">{intro}</p>}
+    <section className="relative overflow-hidden bg-brand-soft px-5 py-12">
+      <div aria-hidden className="drift pointer-events-none absolute -right-20 -top-24 h-64 w-64 rounded-full bg-brand-teal-tint blur-3xl" />
+      <div className="relative mx-auto max-w-6xl">
+        <p className="rise text-sm font-extrabold uppercase tracking-wide text-brand-teal">{kicker}</p>
+        <h1 className="rise mt-1 text-3xl font-extrabold text-brand-indigo sm:text-4xl" style={{ "--d": "70ms" } as React.CSSProperties}>{title}</h1>
+        {intro && <p className="rise mt-3 max-w-2xl text-lg text-brand-body" style={{ "--d": "140ms" } as React.CSSProperties}>{intro}</p>}
       </div>
     </section>
   );
@@ -63,7 +64,7 @@ export function FaqList({ limit }: { limit?: number }) {
   return (
     <div className="flex flex-col gap-3">
       {FAQ.slice(0, limit).map((item) => (
-        <details key={item.q} className="group rounded-2xl border border-brand-line bg-white p-5">
+        <details key={item.q} className="group rounded-2xl border border-brand-line bg-white p-5 transition-shadow open:shadow-md hover:border-brand-indigo/40">
           <summary className="cursor-pointer list-none font-extrabold text-brand-ink marker:content-none">
             <span className="flex items-center justify-between gap-4">
               {item.q}

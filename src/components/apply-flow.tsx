@@ -85,7 +85,7 @@ export function ApplyFlow({
       <StepsBar current={stepIndex} />
       <section className="bg-brand-soft px-5 py-8 sm:py-12">
         <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-[1fr_360px]">
-          <div className="flex flex-col gap-5">
+          <div key={step} className="rise flex flex-col gap-5">
             {step === "review" && <ReviewStep s={s} chosen={chosen} q={q} points={points} />}
             {step === "details" && !blocked && <DetailsStep s={s} employers={employers} />}
             {step === "repayment" && !blocked && <RepaymentStep s={s} q={q} employers={employers} />}
@@ -100,16 +100,22 @@ export function ApplyFlow({
 
 function StepsBar({ current }: { current: number }) {
   return (
-    <nav aria-label="Application progress" className="border-b border-brand-line bg-white px-5 py-4">
-      <ol className="mx-auto flex max-w-6xl flex-wrap gap-x-6 gap-y-2 text-sm font-bold">
+    <nav aria-label="Application progress" className="sticky top-16 z-30 border-b border-brand-line bg-white/95 px-5 py-3 backdrop-blur">
+      <ol className="mx-auto flex max-w-6xl flex-wrap gap-x-5 gap-y-2 text-sm font-bold">
         {STEPS.map((st, i) => (
           <li
             key={st.id}
             aria-current={i === current ? "step" : undefined}
-            className={i === current ? "text-brand-indigo" : i < current ? "text-brand-teal" : "text-brand-muted"}
+            className={`flex items-center gap-2 ${i === current ? "text-brand-indigo" : i < current ? "text-brand-teal" : "text-brand-muted"}`}
           >
-            <span className="mr-1">{i < current ? "✓" : i + 1}</span>
-            {st.label}
+            <span
+              className={`flex h-6 w-6 items-center justify-center rounded-full text-xs font-extrabold transition-colors ${
+                i === current ? "ring bg-brand-indigo text-white" : i < current ? "bg-brand-teal text-white" : "bg-brand-line"
+              }`}
+            >
+              {i < current ? "✓" : i + 1}
+            </span>
+            <span className={i === current ? "" : "hidden sm:inline"}>{st.label}</span>
           </li>
         ))}
       </ol>
@@ -120,7 +126,7 @@ function StepsBar({ current }: { current: number }) {
 function Summary({ chosen, q, s }: { chosen: Device[]; q: Quote | null; s: ApplyState }) {
   const delivery = DELIVERY_OPTIONS.find((o) => o.id === s.delivery)?.title ?? "";
   return (
-    <aside className={`${card} flex h-fit flex-col gap-4`} aria-label="Summary">
+    <aside className={`${card} flex h-fit flex-col gap-4 lg:sticky lg:top-36`} aria-label="Summary">
       <b className="text-base">Summary</b>
       {chosen.length === 0 && <p className="text-sm text-brand-muted">No devices yet.</p>}
       {chosen.map((d) => (
