@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { PasswordLoginForm } from "@/components/account-forms";
 import { CustomerLoginForm } from "@/components/login-form";
 import { PageHead } from "@/components/page-parts";
-import { getCustomerIdentity } from "@/server/auth/customer-session";
+import { isSignedIn } from "@/server/services/tracking";
 
 export const metadata: Metadata = { title: "Log in | ADFP", robots: { index: false } };
 
@@ -24,7 +24,7 @@ export default function LoginPage() {
 
 // Already signed in: go straight to the account.
 async function Gate() {
-  if (await getCustomerIdentity()) redirect("/account");
+  if (await isSignedIn()) redirect("/account");
   return (
     <div className="flex flex-col gap-6">
       <PasswordLoginForm />

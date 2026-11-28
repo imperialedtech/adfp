@@ -64,6 +64,20 @@ export async function getAccount(): Promise<AccountView | null> {
   return null;
 }
 
+/** Name and email of the signed-in account, used to prefill the application form. */
+export async function signedInProfile(): Promise<{ fullName: string; email: string } | null> {
+  const id = await currentAccountId();
+  return id ? getAccountProfile(id) : null;
+}
+
+/** True when the visitor holds a valid session. A cookie for an account that no longer exists does not count. */
+export async function isSignedIn(): Promise<boolean> {
+  const who = await getCustomerIdentity();
+  if (!who) return false;
+  if (who.account) return Boolean(await getAccountProfile(who.account));
+  return Boolean(who.phone);
+}
+
 /** The signed-in account's id, if the visitor signed in with email and password. */
 export async function currentAccountId(): Promise<string | null> {
   return (await getCustomerIdentity())?.account ?? null;

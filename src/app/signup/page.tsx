@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { SignupForm } from "@/components/account-forms";
 import { PageHead } from "@/components/page-parts";
-import { getCustomerIdentity } from "@/server/auth/customer-session";
+import { isSignedIn } from "@/server/services/tracking";
 
 export const metadata: Metadata = { title: "Create an account | ADFP", robots: { index: false } };
 
@@ -28,6 +28,6 @@ export default function SignupPage() {
 }
 
 async function Gate() {
-  if (await getCustomerIdentity()) redirect("/account");
+  if (await isSignedIn()) redirect("/account");
   return <SignupForm />;
 }
