@@ -27,3 +27,20 @@ describe("customer session cookie", () => {
     expect(decodeCustomerSession(undefined, now)).toBeNull();
   });
 });
+
+import { decodeSession, encodeAccountSession } from "./customer-session";
+
+describe("account sessions", () => {
+  const now = 1_000_000_000_000;
+  it("round-trips an account id and tells it apart from a phone session", () => {
+    const acct = encodeAccountSession("11111111-1111-1111-1111-111111111111", now);
+    expect(decodeSession(acct, now + 1000)).toEqual({ account: "11111111-1111-1111-1111-111111111111" });
+    expect(decodeCustomerSession(acct, now + 1000)).toBeNull();
+    expect(decodeSession(encodeCustomerSession("+2348031182290", now), now + 1000)).toEqual({ phone: "+2348031182290" });
+  });
+  it("rejects a tampered account id", () => {
+    const [, sig] = encodeAccountSession("a", now).split(".");
+    const forged = Buffer.from(JSON.stringify({ account: "b", exp: now + 99999999 })).toString("base64url");
+    expect(decodeSession(`${forged}.${sig}`, now)).toBeNull();
+  });
+});

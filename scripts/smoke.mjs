@@ -24,6 +24,8 @@ const pages = [
   ["/apply", "Your device"],
   ["/track", "Track your application"],
   ["/login", "Log in to your account"],
+  ["/signup", "Create your account"],
+  ["/login/reset", "Reset your password"],
   ["/organisations", "Bring ADFP to your people"],
   ["/champions", "Become a Champion"],
   ["/help", "Help and contact"],

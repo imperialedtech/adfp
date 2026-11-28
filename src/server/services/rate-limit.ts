@@ -12,6 +12,12 @@ export const LIMITS = {
   loginPerPhone: { bucket: "login-phone", max: 8, windowSeconds: 15 * 60 },
   applyPerIp: { bucket: "apply-ip", max: 5, windowSeconds: 60 * 60 },
   applyPerPhone: { bucket: "apply-phone", max: 3, windowSeconds: 24 * 60 * 60 },
+  passwordLoginPerIp: { bucket: "pwlogin-ip", max: 20, windowSeconds: 15 * 60 },
+  passwordLoginPerEmail: { bucket: "pwlogin-email", max: 8, windowSeconds: 15 * 60 },
+  signupPerIp: { bucket: "signup-ip", max: 5, windowSeconds: 60 * 60 },
+  resetPerIp: { bucket: "reset-ip", max: 10, windowSeconds: 60 * 60 },
+  resetPerEmail: { bucket: "reset-email", max: 5, windowSeconds: 60 * 60 },
+  linkPerAccount: { bucket: "link-account", max: 10, windowSeconds: 15 * 60 },
   formPerIp: { bucket: "form-ip", max: 10, windowSeconds: 60 * 60 },
 } satisfies Record<string, Limit>;
 

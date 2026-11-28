@@ -55,6 +55,7 @@ export type TrackedApplication = {
 export interface ApplicationRepository {
   findTrackedByCode(code: string): Promise<TrackedApplication | null>;
   listTrackedByPhone(phone: string): Promise<TrackedApplication[]>;
+  listTrackedByAccount(accountId: string): Promise<TrackedApplication[]>;
   submit(payload: SubmitPayload): Promise<string>;
   setLotusReference(code: string, reference: string): Promise<void>;
   findSummaryByCode(code: string): Promise<ApplicationSummary | null>;
@@ -117,6 +118,17 @@ export const supabaseApplicationRepository: ApplicationRepository = {
       .maybeSingle();
     if (error) throw new Error(`Could not load application: ${error.message}`);
     return data ? toTracked(data as unknown as TrackedRow) : null;
+  },
+
+  async listTrackedByAccount(accountId) {
+    const { data, error } = await createAdminClient()
+      .from("applications")
+      .select(`${TRACKED_SELECT.replace("customers!inner(full_name)", "customers(full_name)")}, customer_account_applications!inner(account_id)`)
+      .eq("customer_account_applications.account_id", accountId)
+      .order("created_at", { ascending: false })
+      .limit(50);
+    if (error) throw new Error(`Could not load applications: ${error.message}`);
+    return (data as unknown as TrackedRow[]).map(toTracked);
   },
 
   async listTrackedByPhone(phone) {

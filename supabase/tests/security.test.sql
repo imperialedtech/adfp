@@ -267,3 +267,27 @@ begin
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
+
+-- ---------------------------------------------------------------- customer accounts
+do $$
+begin
+  insert into public.customer_accounts (email, full_name, password_hash) values ('Person@Example.com', 'Test Person', 'x');
+  begin
+    insert into public.customer_accounts (email, full_name, password_hash) values ('person@example.com', 'Dup', 'x');
+    raise exception 'duplicate email (different case) was allowed';
+  exception when unique_violation then null; end;
+end $$;
+set local role anon;
+do $$
+begin
+  begin perform count(*) from public.customer_accounts; raise exception 'anon read customer_accounts';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+set local role authenticated;
+do $$
+begin
+  begin perform count(*) from public.customer_account_applications; raise exception 'authenticated read account links';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;

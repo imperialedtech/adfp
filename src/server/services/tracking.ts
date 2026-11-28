@@ -1,7 +1,8 @@
 import "server-only";
-import { getCustomerPhone, startCustomerSession, endCustomerSession } from "@/server/auth/customer-session";
+import { endCustomerSession, getCustomerIdentity, startCustomerSession } from "@/server/auth/customer-session";
 import { supabaseApplicationRepository as applications, type TrackedApplication } from "@/server/repositories/applications";
-import { normalisePhone } from "@/domain/phone";
+import { formatPhone, normalisePhone } from "@/domain/phone";
+import { getAccountProfile } from "@/server/services/accounts";
 import { allow, clientIp, LIMITS } from "@/server/services/rate-limit";
 
 export type { TrackedApplication };
@@ -40,9 +41,30 @@ export async function logout(): Promise<void> {
   await endCustomerSession();
 }
 
+export type AccountView = {
+  /** What to show as "signed in as": the email, or the phone number for code logins. */
+  label: string;
+  /** True for email accounts, which can add more applications by code. */
+  hasAccount: boolean;
+  applications: TrackedApplication[];
+};
+
 /** The signed-in customer's applications, or null when nobody is signed in. */
-export async function getAccount(): Promise<{ phone: string; applications: TrackedApplication[] } | null> {
-  const phone = await getCustomerPhone();
-  if (!phone) return null;
-  return { phone, applications: await applications.listTrackedByPhone(phone) };
+export async function getAccount(): Promise<AccountView | null> {
+  const who = await getCustomerIdentity();
+  if (!who) return null;
+  if (who.account) {
+    const profile = await getAccountProfile(who.account);
+    if (!profile) return null;
+    return { label: profile.email, hasAccount: true, applications: await applications.listTrackedByAccount(who.account) };
+  }
+  if (who.phone) {
+    return { label: formatPhone(who.phone), hasAccount: false, applications: await applications.listTrackedByPhone(who.phone) };
+  }
+  return null;
+}
+
+/** The signed-in account's id, if the visitor signed in with email and password. */
+export async function currentAccountId(): Promise<string | null> {
+  return (await getCustomerIdentity())?.account ?? null;
 }

@@ -9,6 +9,8 @@ import {
   supabaseApplicationRepository as applications,
 } from "@/server/repositories/applications";
 import { allow, clientIp, LIMITS } from "@/server/services/rate-limit";
+import { customerAccounts } from "@/server/repositories/customer-accounts";
+import { getCustomerIdentity } from "@/server/auth/customer-session";
 import { supabaseDeviceRepository as devices } from "@/server/repositories/devices";
 import { supabaseProgrammeRepository as programme } from "@/server/repositories/programme";
 
@@ -103,6 +105,10 @@ export async function submitApplication(raw: unknown): Promise<SubmitResult> {
   if (!withinLimits) return { ok: false, error: "too_many_requests" };
 
   const code = await applications.submit(payload);
+
+  // Signed in with an account: the new application appears there straight away.
+  const who = await getCustomerIdentity();
+  if (who?.account) await customerAccounts.linkByCode(who.account, code);
 
   // LOTUS handover is manual for now: staff pick the application up from the portal queue.
   return { ok: true, code };

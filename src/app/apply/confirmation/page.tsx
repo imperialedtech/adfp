@@ -70,8 +70,8 @@ async function Confirmation({ searchParams }: Props) {
       </dl>
       <div className="mt-6 flex flex-wrap gap-3">
         <ButtonLink href={`/track/${summary.code}`}>Track my device →</ButtonLink>
-        <ButtonLink href="/" variant="line">
-          Back to home
+        <ButtonLink href="/signup" variant="line">
+          Create an account
         </ButtonLink>
       </div>
     </div>

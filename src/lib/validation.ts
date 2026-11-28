@@ -17,6 +17,22 @@ export const eligibilityAnswersSchema = z.object(
 const honeypot = z.string().max(0).optional();
 
 export const loginSchema = z.object({ code: required(20), phone: required(20) });
+const password = z.string().min(8, "At least 8 characters").max(100);
+const emailField = z.email().max(160);
+
+export const signupSchema = z
+  .object({
+    fullName: required(120),
+    email: emailField,
+    password,
+    code: text(20).optional(),
+    phone: text(20).optional(),
+  })
+  .refine((v) => Boolean(v.code) === Boolean(v.phone), { message: "Enter both the code and the phone number, or neither", path: ["code"] });
+export const passwordLoginSchema = z.object({ email: emailField, password: z.string().min(1).max(100) });
+export const linkApplicationSchema = z.object({ code: required(20), phone: required(20) });
+export const resetPasswordSchema = z.object({ email: emailField, code: required(20), phone: required(20), password });
+
 export const phoneInputSchema = z.object({ phone: required(20) });
 export const verifyOtpSchema = z.object({ phone: required(20), code: z.string().trim().regex(/^\d{6}$/) });
 

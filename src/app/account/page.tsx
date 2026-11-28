@@ -3,9 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { ApplicationProgress } from "@/components/application-progress";
+import { LinkApplicationForm } from "@/components/account-forms";
 import { PageHead } from "@/components/page-parts";
 import { AutoRefresh } from "@/components/tracking";
-import { formatPhone } from "@/domain/phone";
 import { getAccount } from "@/server/services/tracking";
 import { logoutAction } from "./actions";
 
@@ -33,7 +33,7 @@ async function Account() {
       <AutoRefresh />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-brand-body">
-          Signed in as <b>{formatPhone(account.phone)}</b>
+          Signed in as <b>{account.label}</b>
         </p>
         <form action={logoutAction}>
           <button className="rounded-full border-2 border-brand-line px-4 py-2 text-sm font-extrabold text-brand-indigo">
@@ -51,6 +51,16 @@ async function Account() {
         </div>
       ) : (
         account.applications.map((app) => <ApplicationProgress key={app.code} app={app} showRepayments />)
+      )}
+      {account.hasAccount ? (
+        <LinkApplicationForm />
+      ) : (
+        <p className="rounded-2xl bg-brand-soft p-4 text-sm text-brand-body">
+          Want to keep your applications under an email and password?{" "}
+          <Link href="/signup" className="font-extrabold text-brand-indigo">
+            Create an account
+          </Link>
+        </p>
       )}
     </div>
   );
