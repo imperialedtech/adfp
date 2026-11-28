@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { checkPriceChange } from "@/domain/device";
+import { BADGE_COLORS, CATEGORY_LABELS, DEVICE_CATEGORIES, DEVICE_IMAGES, TINT_COLORS, checkPriceChange, newDeviceId } from "@/domain/device";
 import {
   canManageProgramme,
   canReadChampionsAndInbox,
@@ -17,6 +17,7 @@ import {
   type AdminDeviceRow,
   type ChampionRow,
   type LeadRow,
+  type DeviceInput,
   type OrganisationRow,
   supabaseStaffProgrammeRepository as programme,
 } from "@/server/repositories/staff-programme";
@@ -114,6 +115,63 @@ export async function setDeviceActive(session: StaffSession, deviceId: string, a
   if (!canManageProgramme(session.role)) return NOT_ALLOWED;
   if (!/^[a-z0-9-]+$/.test(deviceId)) return INVALID;
   return run(session, active ? "device_shown" : "device_hidden", "device", deviceId, {}, () => programme.setDeviceActive(deviceId, active));
+}
+
+const oneOf = (list: readonly { value: string }[]) => z.enum(list.map((c) => c.value) as [string, ...string[]]).nullable();
+const detailsSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  category: z.enum(DEVICE_CATEGORIES),
+  shortDescription: z.string().trim().max(200),
+  flag: z.string().trim().max(30).nullable(),
+  flagColor: oneOf(BADGE_COLORS),
+  tintColor: oneOf(TINT_COLORS),
+  imageKey: z.enum(DEVICE_IMAGES.map((i) => i.key) as [string, ...string[]]).nullable(),
+  specs: z.array(z.object({ label: z.string().trim().min(1).max(40), value: z.string().trim().min(1).max(120) })).max(20),
+  goodFor: z.array(z.string().trim().min(1).max(30)).max(6),
+  retail: z.boolean(),
+  sortOrder: z.number().int().min(0).max(1000),
+});
+const createSchema = z.object({ details: detailsSchema, price: priceSchema.omit({ deviceId: true }) });
+const updateSchema = z.object({ deviceId: z.string().regex(/^[a-z0-9-]+$/), details: detailsSchema });
+
+const toInput = (d: z.infer<typeof detailsSchema>): DeviceInput => ({ ...d, categoryLabel: CATEGORY_LABELS[d.category] });
+
+export async function createDevice(session: StaffSession, raw: unknown): Promise<MutationResult> {
+  if (!canManageProgramme(session.role)) return NOT_ALLOWED;
+  const parsed = createSchema.safeParse(raw);
+  if (!parsed.success) return INVALID;
+  const problem = checkPriceChange(parsed.data.price);
+  if (problem) return { ok: false, error: "invalid_input", message: problem };
+  const deviceId = newDeviceId(parsed.data.details.name);
+  return run(session, "device_added", "device", deviceId, { name: parsed.data.details.name }, () =>
+    programme.createDevice(deviceId, toInput(parsed.data.details), parsed.data.price),
+  );
+}
+
+export async function updateDevice(session: StaffSession, raw: unknown): Promise<MutationResult> {
+  if (!canManageProgramme(session.role)) return NOT_ALLOWED;
+  const parsed = updateSchema.safeParse(raw);
+  if (!parsed.success) return INVALID;
+  const { deviceId, details } = parsed.data;
+  return run(session, "device_edited", "device", deviceId, { name: details.name }, () => programme.updateDevice(deviceId, toInput(details)));
+}
+
+/** Deleting is refused once customers have applied for the device: hide it instead, so their records stay intact. */
+export async function deleteDevice(session: StaffSession, deviceId: string): Promise<MutationResult> {
+  if (!canManageProgramme(session.role)) return NOT_ALLOWED;
+  if (!/^[a-z0-9-]+$/.test(deviceId)) return INVALID;
+  try {
+    await programme.deleteDevice(deviceId);
+  } catch (e) {
+    const inUse = e instanceof Error && /foreign key/i.test(e.message);
+    return {
+      ok: false,
+      error: "failed",
+      message: inUse ? "Customers have applied for this device, so it can't be deleted. Hide it from the website instead." : undefined,
+    };
+  }
+  await staff.logAudit("device_deleted", "device", deviceId, {});
+  return { ok: true };
 }
 
 // ---------------------------------------------------------------- reports and exports

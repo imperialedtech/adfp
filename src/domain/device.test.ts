@@ -21,3 +21,23 @@ describe("checkPriceChange", () => {
     expect(checkPriceChange({ priceNaira: 0, monthly24Naira: 0, fixedMonthly: true })).not.toBeNull();
   });
 });
+
+describe("device admin helpers", () => {
+  it("parses spec lines and ignores bad ones", async () => {
+    const { parseSpecs, formatSpecs } = await import("./device");
+    const specs = parseSpecs("Screen: 14 inch\nno colon here\n: empty label\nStorage:  128GB: eMMC \n");
+    expect(specs).toEqual([
+      { label: "Screen", value: "14 inch" },
+      { label: "Storage", value: "128GB: eMMC" },
+    ]);
+    expect(parseSpecs(formatSpecs(specs))).toEqual(specs);
+  });
+
+  it("makes URL-safe ids that match the database rule", async () => {
+    const { newDeviceId } = await import("./device");
+    for (const name of ["Rev Aelia 14″", "  ", "Ünï-code  PC!!"]) {
+      expect(newDeviceId(name)).toMatch(/^[a-z0-9-]+$/);
+    }
+    expect(newDeviceId("Rev Aelia 14″", () => 0)).toBe("rev-aelia-14-aaaa");
+  });
+});

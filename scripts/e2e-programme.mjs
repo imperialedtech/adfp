@@ -67,10 +67,28 @@ try {
   check("iet hides a device, and the public no longer sees it", (await iet.from("devices").update({ active: false }).eq("id", device)).error === null && ((await admin.from("devices").select("active").eq("id", device).single()).data.active === false));
 
   // ---- audit
+  // ---- add, edit and delete devices
+  const added = "e2e-added-device";
+  const row = { id: added, category: "tablet", category_label: "Tablet", name: "E2E Added" };
+  check("partnerships cannot add a device", (await partner.from("devices").insert(row)).error !== null);
+  check("iet adds a device", (await iet.from("devices").insert(row)).error === null);
+  check("iet edits a device", ((await iet.from("devices").update({ name: "E2E Renamed" }).eq("id", added).select("name")).data ?? [])[0]?.name === "E2E Renamed");
+  check("partnerships cannot delete a device", ((await partner.from("devices").delete().eq("id", added).select("id")).data ?? []).length === 0);
+  const appCust = (await admin.from("customers").insert({ full_name: "E2E Cust", phone: "+2348099990001", state: "Lagos", earning_type: "business" }).select("id").single()).data;
+  const appRow = (await admin.from("applications").insert({ customer_id: appCust.id, repayment_route: "direct_debit", period_months: 12, delivery: "delivery", delivery_address: "x" }).select("id").single()).data;
+  await admin.from("application_items").insert({ application_id: appRow.id, device_id: added, quantity: 1, price_naira: 1, monthly_naira: 1 });
+  const blocked = await iet.from("devices").delete().eq("id", added);
+  check("a device used by an application cannot be deleted", blocked.error !== null && /foreign key/i.test(blocked.error.message), blocked.error?.message);
+  await admin.from("application_items").delete().eq("application_id", appRow.id);
+  await admin.from("applications").delete().eq("id", appRow.id);
+  await admin.from("customers").delete().eq("id", appCust.id);
+  check("iet deletes an unused device", ((await iet.from("devices").delete().eq("id", added).select("id")).data ?? []).length === 1);
+
   check("iet can write programme actions to the audit log", (await iet.rpc("log_audit", { p_action: "e2e_programme", p_entity: "device", p_entity_id: device })).error === null);
 } finally {
   await admin.from("device_prices").delete().eq("device_id", "e2e-device");
   await admin.from("devices").delete().eq("id", "e2e-device");
+  await admin.from("devices").delete().eq("id", "e2e-added-device");
   await admin.from("organisation_codes").delete().eq("code", "E2ECOLLEGE");
   for (const id of created.orgs) await admin.from("organisations").delete().eq("id", id);
   for (const id of created.champs) await admin.from("champions").delete().eq("id", id);

@@ -8,6 +8,7 @@ import {
   type SubmitPayload,
   supabaseApplicationRepository as applications,
 } from "@/server/repositories/applications";
+import { allow, clientIp, LIMITS } from "@/server/services/rate-limit";
 import { supabaseDeviceRepository as devices } from "@/server/repositories/devices";
 import { supabaseProgrammeRepository as programme } from "@/server/repositories/programme";
 
@@ -16,7 +17,7 @@ const CONSENT_TEXT_VERSION = "v1-draft";
 
 export type SubmitResult =
   | { ok: true; code: string }
-  | { ok: false; error: "invalid_input" | "invalid_phone" | "device_unavailable" | "employer_unknown" };
+  | { ok: false; error: "invalid_input" | "invalid_phone" | "too_many_requests" | "device_unavailable" | "employer_unknown" };
 
 /**
  * Creates an application from validated input. Every price is recomputed here from the
@@ -93,6 +94,13 @@ export async function submitApplication(raw: unknown): Promise<SubmitResult> {
       monthly_naira: l.monthlyNaira,
     })),
   };
+
+  // Last check before anything is saved, so only near-complete attempts count against the limits.
+  const withinLimits = await allow([
+    { limit: LIMITS.applyPerIp, key: await clientIp() },
+    { limit: LIMITS.applyPerPhone, key: phone },
+  ]);
+  if (!withinLimits) return { ok: false, error: "too_many_requests" };
 
   const code = await applications.submit(payload);
 

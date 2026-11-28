@@ -571,6 +571,7 @@ function LotusStep({ s, chosen }: { s: ApplyState; chosen: Device[] }) {
     invalid_phone: "Check your phone number: it should be a Nigerian mobile number.",
     device_unavailable: "One of your devices is no longer available. Please review your application.",
     employer_unknown: "Your employer could not be found. Please go back and choose again.",
+    too_many_requests: "You have sent several applications recently. Please wait a while, or call us if you need help.",
   };
 
   function submit() {

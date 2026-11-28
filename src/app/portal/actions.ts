@@ -14,6 +14,9 @@ import {
 } from "@/server/auth/session";
 import {
   changeDevicePrice,
+  createDevice,
+  deleteDevice,
+  updateDevice,
   setChampionActive,
   setDeviceActive,
   setLeadHandled,
@@ -128,6 +131,30 @@ export async function changePriceAction(input: unknown): Promise<MutationResult>
 export async function setDeviceActiveAction(input: { deviceId: string; active: boolean }): Promise<MutationResult> {
   const session = await requireStaff(["iet_admin"]);
   const res = await setDeviceActive(session, input.deviceId, input.active);
+  if (res.ok) updateTag("devices");
+  revalidatePath("/portal/devices");
+  return res;
+}
+
+export async function createDeviceAction(input: unknown): Promise<MutationResult> {
+  const session = await requireStaff(["iet_admin"]);
+  const res = await createDevice(session, input);
+  if (res.ok) updateTag("devices");
+  revalidatePath("/portal/devices");
+  return res;
+}
+
+export async function updateDeviceAction(input: unknown): Promise<MutationResult> {
+  const session = await requireStaff(["iet_admin"]);
+  const res = await updateDevice(session, input);
+  if (res.ok) updateTag("devices");
+  revalidatePath("/portal/devices");
+  return res;
+}
+
+export async function deleteDeviceAction(input: { deviceId: string }): Promise<MutationResult> {
+  const session = await requireStaff(["iet_admin"]);
+  const res = await deleteDevice(session, input.deviceId);
   if (res.ok) updateTag("devices");
   revalidatePath("/portal/devices");
   return res;

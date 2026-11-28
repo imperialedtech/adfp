@@ -1,6 +1,6 @@
 import "server-only";
 import type { OrganisationStatus } from "@/domain/programme";
-import type { StockStatus } from "@/domain/device";
+import type { DeviceCategory, DeviceSpec, StockStatus } from "@/domain/device";
 import { createUserClient } from "./supabase-clients";
 
 export type OrganisationRow = {
@@ -42,11 +42,34 @@ export type LeadRow = {
   createdAt: string;
 };
 
+export type DeviceInput = {
+  name: string;
+  category: DeviceCategory;
+  categoryLabel: string;
+  shortDescription: string;
+  flag: string | null;
+  flagColor: string | null;
+  tintColor: string | null;
+  imageKey: string | null;
+  specs: DeviceSpec[];
+  goodFor: string[];
+  retail: boolean;
+  sortOrder: number;
+};
+
 export type AdminDeviceRow = {
   id: string;
   name: string;
+  category: DeviceCategory;
   categoryLabel: string;
+  shortDescription: string;
   flag: string | null;
+  flagColor: string | null;
+  tintColor: string | null;
+  imageKey: string | null;
+  specs: DeviceSpec[];
+  goodFor: string[];
+  sortOrder: number;
   active: boolean;
   retail: boolean;
   price: {
@@ -80,6 +103,10 @@ export interface StaffProgrammeRepository {
   listAdminDevices(): Promise<AdminDeviceRow[]>;
   changePrice(deviceId: string, change: PriceChange): Promise<void>;
   setDeviceActive(deviceId: string, active: boolean): Promise<void>;
+  createDevice(id: string, input: DeviceInput, price: PriceChange): Promise<void>;
+  updateDevice(id: string, input: DeviceInput): Promise<void>;
+  /** Fails with a "foreign key" message when customer applications use the device. */
+  deleteDevice(id: string): Promise<void>;
 }
 
 function fail(what: string, message: string): never {
@@ -190,7 +217,7 @@ export const supabaseStaffProgrammeRepository: StaffProgrammeRepository = {
   async listAdminDevices() {
     const { data, error } = await (await createUserClient())
       .from("devices")
-      .select("id, name, category_label, flag, active, retail, sort_order, device_prices(price_naira, was_price_naira, monthly24_naira, fixed_monthly, stock, availability_note, effective_to)")
+      .select("id, name, category, category_label, short_description, flag, flag_color, tint_color, image_key, specs, good_for, active, retail, sort_order, device_prices(price_naira, was_price_naira, monthly24_naira, fixed_monthly, stock, availability_note, effective_to)")
       .order("sort_order");
     if (error) fail("Could not load devices", error.message);
     return data.map((d) => {
@@ -200,8 +227,16 @@ export const supabaseStaffProgrammeRepository: StaffProgrammeRepository = {
       return {
         id: d.id,
         name: d.name,
+        category: d.category as DeviceCategory,
         categoryLabel: d.category_label,
+        shortDescription: d.short_description,
         flag: d.flag,
+        flagColor: d.flag_color,
+        tintColor: d.tint_color,
+        imageKey: d.image_key,
+        specs: (d.specs ?? []) as DeviceSpec[],
+        goodFor: d.good_for ?? [],
+        sortOrder: d.sort_order,
         active: d.active,
         retail: d.retail,
         price: current
@@ -236,4 +271,50 @@ export const supabaseStaffProgrammeRepository: StaffProgrammeRepository = {
     const { error } = await (await createUserClient()).from("devices").update({ active }).eq("id", deviceId);
     if (error) fail("Could not update device", error.message);
   },
+
+  async createDevice(id, input, price) {
+    const supabase = await createUserClient();
+    const { error } = await supabase.from("devices").insert({ id, ...deviceColumns(input), active: true });
+    if (error) fail("Could not add device", error.message);
+    const priced = await supabase.from("device_prices").insert({
+      device_id: id,
+      price_naira: price.priceNaira,
+      was_price_naira: price.wasPriceNaira,
+      monthly24_naira: price.monthly24Naira,
+      fixed_monthly: price.fixedMonthly,
+      stock: price.stock,
+      availability_note: price.availabilityNote,
+    });
+    if (priced.error) {
+      await supabase.from("devices").delete().eq("id", id); // do not leave a device with no price row
+      fail("Could not add price", priced.error.message);
+    }
+  },
+
+  async updateDevice(id, input) {
+    const { error } = await (await createUserClient()).from("devices").update(deviceColumns(input)).eq("id", id);
+    if (error) fail("Could not update device", error.message);
+  },
+
+  async deleteDevice(id) {
+    const { error } = await (await createUserClient()).from("devices").delete().eq("id", id);
+    if (error) fail("Could not delete device", error.message);
+  },
 };
+
+function deviceColumns(i: DeviceInput) {
+  return {
+    name: i.name,
+    category: i.category,
+    category_label: i.categoryLabel,
+    short_description: i.shortDescription,
+    flag: i.flag,
+    flag_color: i.flagColor,
+    tint_color: i.tintColor,
+    image_key: i.imageKey,
+    specs: i.specs,
+    good_for: i.goodFor,
+    retail: i.retail,
+    sort_order: i.sortOrder,
+  };
+}

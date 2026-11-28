@@ -249,3 +249,21 @@ begin
     raise exception 'application is not attributed to the Champion';
   end if;
 end $$;
+
+-- ---------------------------------------------------------------- rate limiting
+do $$
+begin
+  if not public.take_rate_limit('test', 'k1', 2, 60) then raise exception 'first attempt refused'; end if;
+  if not public.take_rate_limit('test', 'k1', 2, 60) then raise exception 'second attempt refused'; end if;
+  if public.take_rate_limit('test', 'k1', 2, 60) then raise exception 'third attempt allowed over the limit'; end if;
+  if not public.take_rate_limit('test', 'k2', 2, 60) then raise exception 'a different key was limited'; end if;
+end $$;
+set local role anon;
+do $$
+begin
+  begin perform public.take_rate_limit('x', 'y', 1, 60); raise exception 'anon called take_rate_limit';
+  exception when insufficient_privilege then null; end;
+  begin perform count(*) from public.rate_limit_events; raise exception 'anon read rate_limit_events';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;

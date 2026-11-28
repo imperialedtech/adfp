@@ -99,3 +99,27 @@ values
   ('ORG-8UC1H', 'Unity College, Abuja', 'School or university', 'Mr. Ibrahim Sani', '0802 110 2233', '50 to 250', 'Our own payroll', 'active'),
   ('ORG-9VX4K', 'Lagos Traders Association', 'Association or union', 'Alhaji Sule Musa', '0802 440 7781', 'Over 1,000', 'Not sure', 'pending')
 on conflict (reference) do nothing;
+
+-- Placeholder prices so every device can be ordered while real prices are pending (items L3, I2).
+-- Only touches devices still sitting at the zero "coming soon" price; correct them in the partner portal
+-- (Devices and prices). Safe to re-run: once a price has been edited it no longer matches.
+do $$
+declare
+  r record;
+begin
+  for r in
+    select * from (values
+      ('h6033e', 0, null::int, 6000, true),
+      ('tab4g', 180000, 210000, 9000, false),
+      ('tab', 120000, 140000, 6000, false),
+      ('db5', 450000, 520000, 22500, false),
+      ('db3', 300000, 350000, 15000, false)
+    ) as v(device_id, price, was, monthly24, fixed)
+  loop
+    if exists (select 1 from public.device_prices
+               where device_id = r.device_id and effective_to is null and stock = 'coming_soon' and price_naira = 0) then
+      insert into public.device_prices (device_id, price_naira, was_price_naira, monthly24_naira, fixed_monthly, stock, availability_note)
+      values (r.device_id, r.price, r.was, r.monthly24, r.fixed, 'in_stock', null);
+    end if;
+  end loop;
+end $$;

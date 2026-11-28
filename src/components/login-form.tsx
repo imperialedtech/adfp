@@ -14,7 +14,12 @@ export function CustomerLoginForm() {
     setError("");
     start(async () => {
       const res = await loginAction({ code, phone });
-      if (res && !res.ok) setError("We could not find an application with that code and phone number. Check both and try again.");
+      if (res && !res.ok)
+        setError(
+          res.error === "too_many_requests"
+            ? "Too many attempts. Please wait 15 minutes and try again."
+            : "We could not find an application with that code and phone number. Check both and try again.",
+        );
     });
   }
 
