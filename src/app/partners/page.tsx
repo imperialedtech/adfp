@@ -8,8 +8,8 @@ export default function PartnersPage() {
     <main className="flex-1">
       <PageHead
         kicker="The partners"
-        title="Three partners, one device offer"
-        intro="ADFP is delivered under a signed tripartite agreement between Imperial EdTech, LOTUS Bank and T2 Mobile."
+        title="Three partners, one offer"
+        intro="A partnership of Imperial EdTech, LOTUS Bank and T2 Mobile."
       />
       <Band>
         <PartnerCards />

@@ -10,9 +10,9 @@ export default function EligibilityPage() {
         <div className="flex flex-wrap items-end justify-between gap-4 text-white">
           <div>
             <p className="text-sm font-extrabold uppercase tracking-wide text-brand-teal-bright">Eligibility check</p>
-            <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">See if you qualify in about two minutes.</h1>
+            <h1 className="mt-1 text-3xl font-extrabold sm:text-4xl">See if you qualify.</h1>
           </div>
-          <p className="max-w-sm text-brand-lilac">No ID, BVN or bank details needed. This won’t affect your credit record.</p>
+          <p className="max-w-sm text-brand-lilac">No ID or bank details. No effect on your credit.</p>
         </div>
         <EligibilityQuiz />
       </div>

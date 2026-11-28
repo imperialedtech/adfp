@@ -51,6 +51,7 @@ export type DeviceInput = {
   flagColor: string | null;
   tintColor: string | null;
   imageKey: string | null;
+  imageUrl: string | null;
   specs: DeviceSpec[];
   goodFor: string[];
   retail: boolean;
@@ -67,6 +68,7 @@ export type AdminDeviceRow = {
   flagColor: string | null;
   tintColor: string | null;
   imageKey: string | null;
+  imageUrl: string | null;
   specs: DeviceSpec[];
   goodFor: string[];
   sortOrder: number;
@@ -107,6 +109,8 @@ export interface StaffProgrammeRepository {
   updateDevice(id: string, input: DeviceInput): Promise<void>;
   /** Fails with a "foreign key" message when customer applications use the device. */
   deleteDevice(id: string): Promise<void>;
+  /** The uploaded photo URL of a device, if any (used to tidy up storage). */
+  getImageUrl(id: string): Promise<string | null>;
 }
 
 function fail(what: string, message: string): never {
@@ -217,7 +221,7 @@ export const supabaseStaffProgrammeRepository: StaffProgrammeRepository = {
   async listAdminDevices() {
     const { data, error } = await (await createUserClient())
       .from("devices")
-      .select("id, name, category, category_label, short_description, flag, flag_color, tint_color, image_key, specs, good_for, active, retail, sort_order, device_prices(price_naira, was_price_naira, monthly24_naira, fixed_monthly, stock, availability_note, effective_to)")
+      .select("id, name, category, category_label, short_description, flag, flag_color, tint_color, image_key, image_url, specs, good_for, active, retail, sort_order, device_prices(price_naira, was_price_naira, monthly24_naira, fixed_monthly, stock, availability_note, effective_to)")
       .order("sort_order");
     if (error) fail("Could not load devices", error.message);
     return data.map((d) => {
@@ -234,6 +238,7 @@ export const supabaseStaffProgrammeRepository: StaffProgrammeRepository = {
         flagColor: d.flag_color,
         tintColor: d.tint_color,
         imageKey: d.image_key,
+        imageUrl: d.image_url,
         specs: (d.specs ?? []) as DeviceSpec[],
         goodFor: d.good_for ?? [],
         sortOrder: d.sort_order,
@@ -296,6 +301,11 @@ export const supabaseStaffProgrammeRepository: StaffProgrammeRepository = {
     if (error) fail("Could not update device", error.message);
   },
 
+  async getImageUrl(id) {
+    const { data } = await (await createUserClient()).from("devices").select("image_url").eq("id", id).maybeSingle();
+    return data?.image_url ?? null;
+  },
+
   async deleteDevice(id) {
     const { error } = await (await createUserClient()).from("devices").delete().eq("id", id);
     if (error) fail("Could not delete device", error.message);
@@ -312,6 +322,7 @@ function deviceColumns(i: DeviceInput) {
     flag_color: i.flagColor,
     tint_color: i.tintColor,
     image_key: i.imageKey,
+    image_url: i.imageUrl,
     specs: i.specs,
     good_for: i.goodFor,
     retail: i.retail,

@@ -58,7 +58,7 @@ async function Confirmation({ searchParams }: Props) {
       </span>
       <h1 className="mt-4 text-3xl font-extrabold text-brand-ink">Application received, {summary.firstName}.</h1>
       <p className="mt-2 text-brand-body">
-        We have your application. An ADFP agent will call you on the number you gave to confirm it, then we send it to LOTUS Bank for a credit decision. Keep your application code: you need it to track your device and log in.
+        We will call you to confirm, then send it to LOTUS Bank. Keep your code: you need it to track and log in.
       </p>
       <dl className="mt-6 divide-y divide-brand-line">
         {rows.map(([k, v]) => (

@@ -12,7 +12,7 @@ export default async function DevicesPage() {
       <PageHead
         kicker="Devices"
         title="Choose your device"
-        intro="Every device comes with a T2 SIM and data. Monthly amounts are indicative; LOTUS Bank confirms your final amount."
+        intro="T2 SIM and data included. Amounts are indicative."
       />
       <div className="mx-auto w-full max-w-6xl px-5 pb-16 pt-2">
         <DeviceBrowser devices={devices} />

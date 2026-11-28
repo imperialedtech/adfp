@@ -164,7 +164,7 @@ function Summary({ chosen, q, s }: { chosen: Device[]; q: Quote | null; s: Apply
             ))}
           </dl>
           <p className="text-xs text-brand-muted">
-            Indicative amounts. LOTUS Bank confirms your rate and monthly payment before you sign.
+            Indicative. LOTUS Bank confirms your amount.
           </p>
         </>
       )}
@@ -444,7 +444,7 @@ function DetailsStep({ s, employers }: { s: ApplyState; employers: Employer[] })
           <input className={input} type="tel" autoComplete="tel" inputMode="tel" value={s.phone} onChange={(e) => updateApply({ phone: e.target.value })} />
         </Field>
         <p className="mt-1 text-xs text-brand-muted">
-          Use a number you answer. An ADFP agent will call you to confirm your application before it goes to LOTUS Bank.
+          Use a number you answer. We will call to confirm.
         </p>
       </div>
 
@@ -614,9 +614,9 @@ function LotusStep({ s, chosen }: { s: ApplyState; chosen: Device[] }) {
   return (
     <div className="flex flex-col gap-5">
       <div className={`${card} flex flex-col items-center gap-4 text-center`}>
-        <h1 className="max-w-lg text-3xl font-extrabold text-brand-ink">Ready to send your application?</h1>
+        <h1 className="max-w-lg text-3xl font-extrabold text-brand-ink">Send your application</h1>
         <p className="max-w-lg text-brand-body">
-          An ADFP agent will call you to confirm your details, then pass your application to LOTUS Bank for the credit decision. LOTUS Bank, not ADFP, asks for your BVN, valid ID and repayment account.
+          We will call to confirm, then LOTUS Bank decides. LOTUS Bank, not ADFP, asks for your BVN and ID.
         </p>
         <button type="button" disabled={pending} onClick={submit} className="rounded-full bg-brand-teal px-8 py-4 text-lg font-extrabold text-white disabled:opacity-50">
           {pending ? "Sending…" : "Send my application →"}

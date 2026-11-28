@@ -7,19 +7,19 @@
 export const FAQ: { q: string; a: string }[] = [
   {
     q: "Who can apply?",
-    a: "Working Nigerians in every sector: small business owners, creators, gig workers, company staff, teachers, health workers, university staff and public servants. The eligibility check tells you in about two minutes whether your employer or sector is open yet.",
+    a: "Working Nigerians in every sector. The eligibility check tells you in two minutes.",
   },
   {
     q: "How do repayments work?",
-    a: "You repay a fixed monthly amount. Small businesses and self-employed applicants repay by LOTUS Bank direct debit. Salaried applicants repay through a small deduction from their salary, set up with their employer, HR app, bursary or IPPIS.",
+    a: "A fixed amount each month. Self-employed people pay by direct debit. Salaried people repay through salary deduction.",
   },
   {
     q: "What comes with my device?",
-    a: "Every device comes with a T2 SIM and data bundle, set-up by IET and a 1-year local warranty. [Confirm bundle size and warranty terms.]",
+    a: "A T2 SIM and data, set-up by IET, and a 1-year warranty. [Confirm bundle size and warranty terms.]",
   },
   {
     q: "Is my data safe?",
-    a: "We only collect what we need to check eligibility and pass your application to LOTUS Bank, with your consent. Bank and identity details are entered on LOTUS Bank’s own secure page, not on this site.",
+    a: "We collect only what we need, with your consent. We never store your BVN, ID or bank details.",
   },
   {
     q: "Do I need collateral or a guarantor?",
@@ -27,23 +27,23 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: "What if I leave my job?",
-    a: "Your device is still yours. LOTUS Bank will agree another way to pay what is left, such as direct debit. [Confirm wording with LOTUS Bank.]",
+    a: "The device stays yours. LOTUS Bank agrees another way to pay, such as direct debit. [Confirm wording with LOTUS Bank.]",
   },
   {
     q: "How long does delivery take?",
-    a: "Usually 3 to 5 working days after approval, or you can collect from a T2 shop or LOTUS Bank branch. [Confirm delivery times.]",
+    a: "Usually 3 to 5 working days after approval, or collect from a T2 shop or LOTUS branch. [Confirm delivery times.]",
   },
   {
     q: "Can I pay off early?",
-    a: "Yes. You can clear the balance at any time from your account. [Confirm early repayment terms with LOTUS Bank.]",
+    a: "Yes, at any time. [Confirm early repayment terms with LOTUS Bank.]",
   },
 ];
 
 export const HOME_STEPS = [
-  { n: "01", title: "Check eligibility", body: "Answer four questions about how you earn and where you work.", note: "About 2 minutes", bg: "#EFEBFF", fg: "#22128C" },
-  { n: "02", title: "Pick your device", body: "Choose a smartphone, tablet or laptop and see your monthly amount upfront.", note: "Prices shown before you apply", bg: "#FFEDE3", fg: "#C2410C" },
-  { n: "03", title: "Get approved by LOTUS Bank", body: "We confirm your details by phone and send your application to LOTUS Bank. No collateral or guarantor needed.", note: "Quick credit decision", bg: "#E3F6F4", fg: "#0B6466" },
-  { n: "04", title: "Collect it, connected", body: "Delivered or picked up nearby, set up by IET with a T2 SIM and data inside.", note: "Ready to use on day one", bg: "#FFF1D6", fg: "#9A5B00" },
+  { n: "01", title: "Check eligibility", body: "Four quick questions.", note: "2 minutes", bg: "#EFEBFF", fg: "#22128C" },
+  { n: "02", title: "Pick your device", body: "See your monthly price upfront.", note: "Prices shown first", bg: "#FFEDE3", fg: "#C2410C" },
+  { n: "03", title: "Get approved", body: "We confirm by phone. LOTUS Bank decides.", note: "No collateral", bg: "#E3F6F4", fg: "#0B6466" },
+  { n: "04", title: "Collect it, connected", body: "Delivered or collected, with SIM and data inside.", note: "Ready on day one", bg: "#FFF1D6", fg: "#9A5B00" },
 ];
 
 export const SECTORS: { label: string; bg: string; fg: string }[] = [
@@ -65,8 +65,8 @@ export const PARTNERS = [
     color: "#C8102E",
     tint: "#FDE8EC",
     summary:
-      "Supplies quality, locally built devices matched to how you work, and sets each one up before it reaches you.",
-    points: ["Laptops, tablets and phones at fair prices", "Set-up, delivery and a 1-year local warranty", "Support and repairs from a local team"],
+      "Supplies and sets up your device.",
+    points: ["Laptops, tablets and phones", "Delivery and 1-year warranty", "Local support and repairs"],
   },
   {
     name: "LOTUS Bank",
@@ -74,26 +74,26 @@ export const PARTNERS = [
     color: "#0B6466",
     tint: "#E3F6F4",
     summary:
-      "Pays for your device upfront so you can own it now and spread the cost into fixed monthly payments.",
-    points: ["Quick credit decisions, no collateral", "Repay from salary or by direct debit", "Branches and digital banking to help you apply"],
+      "Pays upfront. You repay monthly.",
+    points: ["No collateral", "Repay by salary or direct debit", "Branches to help you apply"],
   },
   {
     name: "T2 Mobile",
     role: "The connection",
     color: "#C2410C",
     tint: "#FFEDE3",
-    summary: "Connects every device with a SIM and data, so it works the day you collect it.",
-    points: ["A T2 SIM and data bundle with every device", "Shops and agents where you can sign up", "SMS and USSD updates on your application"],
+    summary: "Puts a SIM and data in every device.",
+    points: ["SIM and data included", "Shops and agents to help you", "Updates on your application"],
   },
 ];
 
 export const HOW_IT_WORKS = [
-  { n: "1", title: "Check eligibility", who: "ADFP", color: "#22128C", tint: "#EFEBFF", body: "Answer four questions about how you earn, where you work, how you’d like to repay and your state. No ID or bank details yet." },
-  { n: "2", title: "Choose your device", who: "Imperial EdTech", color: "#C8102E", tint: "#FDE8EC", body: "Compare smartphones, tablets and laptops by monthly price. Every device includes a T2 SIM with data and a 1-year warranty." },
-  { n: "3", title: "Apply and verify", who: "ADFP", color: "#22128C", tint: "#EFEBFF", body: "Give your details, confirm your phone number by SMS and choose how you’ll repay: salary deduction or direct debit." },
-  { n: "4", title: "LOTUS Bank decides", who: "LOTUS Bank", color: "#0B6466", tint: "#E3F6F4", body: "Continue to LOTUS Bank’s secure site to confirm your BVN, ID and repayment account. Most decisions are quick." },
-  { n: "5", title: "Set up and connected", who: "IET and T2 Mobile", color: "#C2410C", tint: "#FFEDE3", body: "IET installs Windows updates and your apps, registers your warranty, and T2 activates your SIM and data." },
-  { n: "6", title: "Delivered or collected", who: "Imperial EdTech", color: "#9A5B00", tint: "#FFF1D6", body: "Get it delivered, or collect it from a T2 shop or LOTUS Bank branch. Track every step from your account." },
+  { n: "1", title: "Check eligibility", who: "ADFP", color: "#22128C", tint: "#EFEBFF", body: "Four questions. No ID or bank details yet." },
+  { n: "2", title: "Choose your device", who: "Imperial EdTech", color: "#C8102E", tint: "#FDE8EC", body: "Compare by monthly price. SIM, data and warranty included." },
+  { n: "3", title: "Apply", who: "ADFP", color: "#22128C", tint: "#EFEBFF", body: "Share your details and choose how to repay. We call to confirm." },
+  { n: "4", title: "LOTUS Bank decides", who: "LOTUS Bank", color: "#0B6466", tint: "#E3F6F4", body: "LOTUS Bank checks your application and asks for your BVN, ID and repayment account." },
+  { n: "5", title: "Set up and connected", who: "IET and T2 Mobile", color: "#C2410C", tint: "#FFEDE3", body: "IET sets up your device. T2 activates your SIM and data." },
+  { n: "6", title: "Delivered or collected", who: "Imperial EdTech", color: "#9A5B00", tint: "#FFF1D6", body: "Delivered, or collect from a T2 shop or LOTUS branch. Track it online." },
 ];
 
 export const LEGAL = {

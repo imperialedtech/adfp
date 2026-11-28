@@ -10,7 +10,7 @@ export const CATEGORY_LABELS: Record<DeviceCategory, string> = {
   business: "Mini PC",
 };
 
-/** Photos available in /public/images, usable as a device's image until uploads are added. */
+/** Built-in photos in /public/images. An uploaded photo, when present, is used instead. */
 export const DEVICE_IMAGES = [
   { key: "aelia", label: "Laptop, 14 inch" },
   { key: "orion", label: "Laptop, 12 inch" },
@@ -75,6 +75,8 @@ export type Device = {
   flagColor: string | null;
   tintColor: string | null;
   imageKey: string | null;
+  /** An uploaded photo. Takes priority over imageKey. */
+  imageUrl: string | null;
   specs: DeviceSpec[];
   goodFor: string[];
   retail: boolean;

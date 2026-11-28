@@ -17,7 +17,7 @@ export default async function HowItWorksPage() {
       <PageHead
         kicker="How it works"
         title="How ADFP works"
-        intro="From checking you qualify to using your device, here is every step and who looks after it."
+        intro="Six steps, and who handles each."
       />
       <section className="mx-auto flex w-full max-w-6xl flex-col gap-5 px-5 py-12">
         <ol className="flex flex-col gap-5">
@@ -51,7 +51,7 @@ export default async function HowItWorksPage() {
               Example: {example.name}
             </h2>
             <p className="mt-1 text-sm text-brand-muted">
-              Indicative amounts. LOTUS Bank confirms your rate and monthly payment before you sign.
+              Indicative amounts. LOTUS Bank confirms yours.
             </p>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[420px] text-left tabular-nums">

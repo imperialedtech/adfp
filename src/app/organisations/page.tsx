@@ -11,24 +11,24 @@ export default function OrganisationsPage() {
     <main className="flex-1">
       <PageHead
         kicker="For organisations"
-        title="Bring ADFP to your staff or members"
-        intro="Employers, associations, HR platforms, schools, universities and public bodies register once, free. We agree how repayments are collected, then give you a sign-up code for your people."
+        title="Bring ADFP to your people"
+        intro="Register free. We agree how repayments work, then give you a sign-up code."
       />
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1fr_1.2fr]">
         <div className="flex flex-col gap-3 text-brand-body">
-          <h2 className="text-xl font-extrabold text-brand-ink">What your organisation gets</h2>
+          <h2 className="text-xl font-extrabold text-brand-ink">What you get</h2>
           <ul className="flex flex-col gap-2">
-            <li>✓ Your own sign-up code for your people</li>
-            <li>✓ Repayments through payroll, HR app, bursary or IPPIS</li>
-            <li>✓ Monthly reports on sign-ups and deliveries</li>
+            <li>✓ Your own sign-up code</li>
+            <li>✓ Repayment by payroll or HR app</li>
+            <li>✓ Monthly sign-up reports</li>
           </ul>
-          <p className="text-sm text-brand-muted">Registration is a request: an IET administrator reviews it and gets in touch before it is activated.</p>
+          <p className="text-sm text-brand-muted">We review every request and call you before activating.</p>
         </div>
         <PublicForm
           action={registerOrganisationAction}
           submitLabel="Register my organisation"
           successTitle="Thanks, we have your request"
-          successBody="Your reference is {reference}. We will call you within two working days to agree how repayments are collected."
+          successBody="Your reference is {reference}. We will call you within two working days."
           fields={[
             { name: "name", label: "Organisation name", autoComplete: "organization" },
             { name: "type", label: "Type of organisation", type: "select", options: ORG_TYPES },

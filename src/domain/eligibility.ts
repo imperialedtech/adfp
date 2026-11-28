@@ -22,7 +22,7 @@ export const QUESTIONS: Question[] = [
   {
     key: "earn",
     text: "How do you earn your income?",
-    caption: "Salaried, self-employed or both. There is a repayment route for each.",
+    caption: "There is a repayment route for each.",
     photo: "office",
     options: [
       { value: "salary", label: "Salary from an employer" },
@@ -34,7 +34,7 @@ export const QUESTIONS: Question[] = [
   {
     key: "work",
     text: "Where do you work?",
-    caption: "Classrooms, shops, clinics, factories, offices and online.",
+    caption: "Shops, classrooms, clinics, offices, online.",
     photo: "teacher",
     options: [
       { value: "school", label: "School or university" },
@@ -50,7 +50,7 @@ export const QUESTIONS: Question[] = [
   {
     key: "pay",
     text: "How would you like to repay?",
-    caption: "You will see the exact monthly amount before you sign anything.",
+    caption: "You see the amount before you sign.",
     photo: "man",
     options: [
       { value: "payroll", label: "Deduction from my salary" },
@@ -61,7 +61,7 @@ export const QUESTIONS: Question[] = [
   {
     key: "state",
     text: "Which state do you live in?",
-    caption: "Devices are delivered or available for pick-up near you.",
+    caption: "Delivered or collected near you.",
     photo: "child",
     options: [
       ...LAUNCH_STATES.map((s) => ({ value: s, label: s })),

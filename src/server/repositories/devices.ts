@@ -27,6 +27,7 @@ type DeviceRow = {
   flag_color: string | null;
   tint_color: string | null;
   image_key: string | null;
+  image_url: string | null;
   specs: DeviceSpec[];
   good_for: string[];
   retail: boolean;
@@ -34,7 +35,7 @@ type DeviceRow = {
 };
 
 const COLUMNS = `id, category, category_label, name, short_description, flag, flag_color, tint_color,
-  image_key, specs, good_for, retail,
+  image_key, image_url, specs, good_for, retail,
   device_prices(price_naira, was_price_naira, monthly24_naira, fixed_monthly, stock, availability_note)`;
 
 function toDevice(row: DeviceRow): Device {
@@ -49,6 +50,7 @@ function toDevice(row: DeviceRow): Device {
     flagColor: row.flag_color,
     tintColor: row.tint_color,
     imageKey: row.image_key,
+    imageUrl: row.image_url,
     specs: row.specs,
     goodFor: row.good_for,
     retail: row.retail,

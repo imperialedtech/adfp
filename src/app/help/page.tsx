@@ -18,13 +18,13 @@ const TOPICS = [
 export default function HelpPage() {
   return (
     <main className="flex-1">
-      <PageHead kicker="Help" title="Help and contact" intro="Talk to a real person, Monday to Saturday, 8am to 6pm." />
+      <PageHead kicker="Help" title="Help and contact" intro="Mon to Sat, 8am to 6pm." />
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1fr_1.2fr]">
         <div className="flex flex-col gap-4">
           <div className="rounded-2xl bg-brand-teal-tint p-6">
             <b>WhatsApp</b>
             <p>[WhatsApp number to be confirmed]</p>
-            <p className="text-sm text-brand-muted">Fastest for questions about your application or delivery.</p>
+            <p className="text-sm text-brand-muted">Fastest for application questions.</p>
           </div>
           <div className="rounded-2xl border border-brand-line p-6">
             <b>Phone</b>
@@ -32,7 +32,7 @@ export default function HelpPage() {
           </div>
           <div className="rounded-2xl border border-brand-line p-6">
             <b>Visit us</b>
-            <p>Any T2 shop or LOTUS Bank branch can help with sign-up.</p>
+            <p>Any T2 shop or LOTUS branch.</p>
           </div>
           <Link href="/faq" className="font-extrabold text-brand-indigo">
             Read the FAQ →

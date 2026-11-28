@@ -12,6 +12,7 @@ const device = (over: Partial<Device["price"]> = {}, id = "aelia"): Device => ({
   flagColor: null,
   tintColor: null,
   imageKey: null,
+  imageUrl: null,
   specs: [],
   goodFor: [],
   retail: true,

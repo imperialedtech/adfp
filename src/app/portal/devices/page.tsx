@@ -62,6 +62,7 @@ export default async function DevicesAdminPage() {
                     flagColor: d.flagColor,
                     tintColor: d.tintColor,
                     imageKey: d.imageKey,
+                    imageUrl: d.imageUrl,
                     specs: d.specs,
                     goodFor: d.goodFor,
                     retail: d.retail,

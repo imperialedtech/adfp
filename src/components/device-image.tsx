@@ -1,13 +1,13 @@
 import Image from "next/image";
 import type { Device } from "@/domain/device";
 
-/** Device photo on its tint. Images are transparent cut-outs in /public/images, keyed by devices.image_key. */
+/** Device photo on its tint. An uploaded photo (image_url) or a built-in cut-out in /public/images (image_key). */
 export function DeviceImage({
   device,
   heightClass = "h-44",
   priority = false,
 }: {
-  device: Pick<Device, "imageKey" | "name" | "tintColor" | "categoryLabel">;
+  device: Pick<Device, "imageKey" | "imageUrl" | "name" | "tintColor" | "categoryLabel">;
   heightClass?: string;
   priority?: boolean;
 }) {
@@ -16,9 +16,9 @@ export function DeviceImage({
       className={`relative w-full ${heightClass}`}
       style={{ background: device.tintColor ?? "var(--color-brand-soft)" }}
     >
-      {device.imageKey ? (
+      {device.imageUrl || device.imageKey ? (
         <Image
-          src={`/images/${device.imageKey}.webp`}
+          src={device.imageUrl ?? `/images/${device.imageKey}.webp`}
           alt={device.name}
           fill
           priority={priority}

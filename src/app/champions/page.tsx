@@ -12,15 +12,15 @@ export default function ChampionsPage() {
       <PageHead
         kicker="ADFP Champions"
         title="Become a Champion"
-        intro="Union reps, school administrators, market leaders and HR officers help their people sign up, and earn a reward for every device that is funded."
+        intro="Help your people sign up. Earn a reward for every funded device."
       />
       <section className="mx-auto grid max-w-6xl gap-10 px-5 py-12 lg:grid-cols-[1fr_1.2fr]">
         <div className="flex flex-col gap-3 text-brand-body">
           <h2 className="text-xl font-extrabold text-brand-ink">How it works</h2>
           <ol className="flex list-decimal flex-col gap-2 pl-5">
-            <li>Tell us about yourself and the people you work with.</li>
-            <li>We confirm you and send your Champion code.</li>
-            <li>People enter your code when they apply. You are credited when their device is funded.</li>
+            <li>Tell us about yourself.</li>
+            <li>We confirm you and send your code.</li>
+            <li>People use your code when they apply.</li>
           </ol>
           <p className="text-sm text-brand-muted">[Reward amount and terms to be confirmed by the partners.]</p>
         </div>
@@ -28,7 +28,7 @@ export default function ChampionsPage() {
           action={registerChampionAction}
           submitLabel="Become a Champion"
           successTitle="Thanks, we have your details"
-          successBody="Your reference is {reference}. We will contact you to confirm and activate your Champion code."
+          successBody="Your reference is {reference}. We will contact you to activate your code."
           fields={[
             { name: "fullName", label: "Full name", autoComplete: "name" },
             { name: "phone", label: "Phone number", type: "tel", autoComplete: "tel" },

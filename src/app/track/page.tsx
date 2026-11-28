@@ -11,7 +11,7 @@ export default function TrackPage() {
       <PageHead
         kicker="Track my application"
         title="Track your application"
-        intro="Enter the application code from your confirmation, or log in to see everything in your account."
+        intro="Enter your application code."
       />
       <section className="mx-auto flex max-w-6xl flex-col gap-4 px-5 py-12">
         <TrackForm />

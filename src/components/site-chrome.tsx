@@ -78,9 +78,7 @@ export function SiteFooter() {
           <div>
             <b className="text-xl text-white">ADFP</b>
             <p className="mt-1 text-xs">Affordable Devices Financing Program</p>
-            <p className="mt-3 max-w-xs leading-relaxed">
-              Quality devices, fair monthly payments and data that works from day one, for every working Nigerian.
-            </p>
+            <p className="mt-3 max-w-xs leading-relaxed">Quality devices. Fair monthly payments. Data from day one.</p>
           </div>
           {FOOTER_COLUMNS.map((col) => (
             <nav key={col.title} aria-label={col.title}>
@@ -100,9 +98,8 @@ export function SiteFooter() {
         <hr className="border-white/10" />
         <div className="flex flex-wrap justify-between gap-4 text-xs leading-relaxed">
           <p className="max-w-3xl">
-            Credit is provided by LOTUS Bank, subject to eligibility and approval. Monthly amounts are examples; your
-            amount depends on the device, repayment period and credit decision. Devices are supplied and supported by
-            Imperial EdTech. SIM and data are provided by T2 Mobile.
+            Credit by LOTUS Bank, subject to approval. Monthly amounts are indicative. Devices by Imperial EdTech. SIM and
+            data by T2 Mobile.
           </p>
           <span className="flex gap-4">
             <Link href="/privacy" className="hover:text-white">

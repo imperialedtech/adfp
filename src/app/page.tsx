@@ -25,14 +25,13 @@ export default async function Home() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1.15fr_1fr]">
           <div className="flex flex-col gap-6">
             <span className="rise w-fit rounded-full bg-brand-teal-tint px-3 py-1 text-sm font-extrabold text-brand-teal">
-              Now open to working Nigerians in every sector
+              Open to working Nigerians
             </span>
             <h1 className="rise max-w-3xl text-4xl font-extrabold tracking-tight text-brand-indigo sm:text-6xl" style={{ "--d": "80ms" } as React.CSSProperties}>
               Get the device you need now. Pay <span className="text-brand-red">small-small</span> every month.
             </h1>
             <p className="rise max-w-2xl text-lg text-brand-body" style={{ "--d": "160ms" } as React.CSSProperties}>
-              A quality smartphone, tablet or laptop with a T2 SIM and data already inside. LOTUS Bank spreads the cost
-              into monthly payments from your salary or business account.
+              A phone, tablet or laptop with a T2 SIM and data inside. Pay monthly.
             </p>
             <div className="rise flex flex-wrap gap-3" style={{ "--d": "240ms" } as React.CSSProperties}>
               <ButtonLink href="/eligibility">Check if you qualify →</ButtonLink>
@@ -41,9 +40,9 @@ export default async function Home() {
               </ButtonLink>
             </div>
             <ul className="rise flex flex-wrap gap-x-6 gap-y-1 text-sm font-bold text-brand-ink" style={{ "--d": "320ms" } as React.CSSProperties}>
-              <li>✓ Takes about 2 minutes</li>
+              <li>✓ Takes 2 minutes</li>
               <li>✓ No collateral</li>
-              <li>✓ 1-year local warranty</li>
+              <li>✓ 1-year warranty</li>
             </ul>
           </div>
 
@@ -75,12 +74,12 @@ export default async function Home() {
       {/* Partners strip */}
       <section className="border-y border-brand-line px-5 py-7">
         <Reveal className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-10 gap-y-5">
-          <span className="text-sm font-bold text-brand-body">Brought to you by three Nigerian partners</span>
+          <span className="text-sm font-bold text-brand-body">Three partners, one offer</span>
           <ul className="flex flex-wrap items-center gap-x-10 gap-y-4">
             {[
-              ["IET.png", "Imperial EdTech", "Devices, set-up and support", 150, 25],
-              ["LOTUS.svg", "LOTUS Bank", "Financing and repayments", 70, 28],
-              ["T2.svg", "T2 Mobile", "SIM, data and connectivity", 44, 35],
+              ["IET.png", "Imperial EdTech", "Devices", 150, 25],
+              ["LOTUS.svg", "LOTUS Bank", "Financing", 70, 28],
+              ["T2.svg", "T2 Mobile", "SIM and data", 44, 35],
             ].map(([file, name, role, w, h]) => (
               <li key={name as string} className="flex items-center gap-3">
                 <Image src={`/images/${file}`} alt={name as string} width={w as number} height={h as number} unoptimized className="h-7 w-auto" />
@@ -97,11 +96,11 @@ export default async function Home() {
           <div className="max-w-xl">
             <Kicker>How it works</Kicker>
             <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">
-              From “I need a device” to working on it, in four steps.
+              Four steps to your device.
             </h2>
           </div>
           <Link href="/how-it-works" className="font-extrabold text-brand-indigo">
-            More about how it works →
+            See the details →
           </Link>
         </div>
         <ol className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -130,7 +129,7 @@ export default async function Home() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <Kicker color="var(--color-brand-red)">Devices</Kicker>
-            <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">Devices people are choosing.</h2>
+            <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">Popular devices.</h2>
           </div>
           <Link href="/devices" className="font-extrabold text-brand-indigo">
             See all devices →
@@ -144,8 +143,7 @@ export default async function Home() {
           ))}
         </div>
         <p className="mt-6 text-sm text-brand-muted">
-          Monthly amounts are indicative. Your final monthly amount depends on the repayment period and LOTUS Bank’s
-          credit decision.
+          Amounts are indicative. LOTUS Bank confirms yours.
         </p>
       </Band>
 
@@ -153,11 +151,10 @@ export default async function Home() {
       <Band>
         <Kicker color="var(--color-brand-orange)">Who it’s for</Kicker>
         <h2 className="mt-1 max-w-2xl text-3xl font-extrabold text-brand-ink">
-          Built for everyone who works, wherever they work.
+          Built for everyone who works.
         </h2>
         <p className="mt-3 max-w-2xl text-lg text-brand-body">
-          Salaried or self-employed, in a classroom, a shop or online. If you earn a regular income, there is a way to
-          repay.
+          Salaried or self-employed. If you earn a regular income, there is a way to repay.
         </p>
         <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-4">
           {[
@@ -189,10 +186,9 @@ export default async function Home() {
       <Band className="bg-brand-indigo">
         <Reveal className="max-w-2xl text-white">
           <Kicker color="#7FE3E4">Eligibility check</Kicker>
-          <h2 className="mt-1 text-3xl font-extrabold">See if you qualify in about two minutes.</h2>
+          <h2 className="mt-1 text-3xl font-extrabold">See if you qualify.</h2>
           <p className="mt-3 text-lg text-brand-lilac">
-            Four quick questions. No ID, BVN or bank details needed at this stage, and it won’t affect your credit
-            record.
+            Four questions. No ID or bank details. No effect on your credit.
           </p>
           <div className="mt-6">
             <ButtonLink href="/eligibility">Start the check →</ButtonLink>
@@ -204,7 +200,7 @@ export default async function Home() {
       <Band>
         <Kicker color="var(--color-brand-indigo)">The partnership</Kicker>
         <h2 className="mb-8 mt-1 max-w-2xl text-3xl font-extrabold text-brand-ink">
-          One offer, three partners, each doing what they do best.
+          Who does what.
         </h2>
         <Reveal><PartnerCards /></Reveal>
       </Band>
@@ -214,11 +210,10 @@ export default async function Home() {
         <Reveal className="max-w-2xl">
           <Kicker color="var(--color-brand-orange)">ADFP Champions</Kicker>
           <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">
-            Know people who need a device? Become a Champion.
+            Become a Champion.
           </h2>
           <p className="mt-3 text-lg text-brand-body">
-            Union reps, school administrators, market leaders and HR officers help their people sign up, and earn a
-            reward for every device that is funded.
+            Help your people sign up. Earn a reward for every funded device.
           </p>
           <div className="mt-6">
             <Link
@@ -236,10 +231,10 @@ export default async function Home() {
         <Reveal className="grid gap-10 lg:grid-cols-2">
           <div>
             <Kicker>Questions</Kicker>
-            <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">Your questions, answered.</h2>
+            <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">Questions?</h2>
             <div className="mt-6 rounded-2xl bg-brand-teal-tint p-6">
-              <b>Still not sure?</b>
-              <p className="mt-1 text-brand-body">Talk to a real person, Monday to Saturday, 8am to 6pm.</p>
+              <b>Talk to a person</b>
+              <p className="mt-1 text-brand-body">Mon to Sat, 8am to 6pm.</p>
               <div className="mt-4">
                 <ButtonLink href="/help" variant="teal">
                   Get help
@@ -250,7 +245,7 @@ export default async function Home() {
           <div>
             <FaqList limit={5} />
             <Link href="/faq" className="mt-4 inline-block font-extrabold text-brand-indigo">
-              See all questions →
+              All questions →
             </Link>
           </div>
         </Reveal>
@@ -261,22 +256,21 @@ export default async function Home() {
         <Reveal className="grid items-center gap-8 lg:grid-cols-2">
           <div>
             <Kicker color="var(--color-brand-indigo)">For organisations · free to join</Kicker>
-            <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">Bring ADFP to your staff or members.</h2>
+            <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">Bring ADFP to your people.</h2>
             <p className="mt-3 text-lg text-brand-body">
-              Employers, associations, HR platforms, schools, universities and public bodies register once. We agree
-              how repayments are collected, then give you a sign-up link and code for your people.
+              Register once. We agree how repayments work, then give you a sign-up code.
             </p>
           </div>
           <div className="rounded-3xl border border-brand-line bg-white p-7">
-            <b className="text-lg">What your organisation gets</b>
+            <b className="text-lg">You get</b>
             <ul className="mt-4 flex flex-col gap-2 text-brand-body">
-              <li>✓ Your own sign-up link and code</li>
-              <li>✓ Repayments through payroll, HR app, bursary or IPPIS</li>
-              <li>✓ Monthly reports on sign-ups and deliveries</li>
+              <li>✓ Your own sign-up code</li>
+              <li>✓ Repayment by payroll or HR app</li>
+              <li>✓ Monthly sign-up reports</li>
             </ul>
             <div className="mt-5">
               <ButtonLink href="/organisations" variant="indigo">
-                Register your organisation →
+                Register →
               </ButtonLink>
             </div>
           </div>

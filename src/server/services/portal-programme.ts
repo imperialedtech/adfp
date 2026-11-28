@@ -10,6 +10,8 @@ import {
 import { type OrganisationStatus, orgCodeFromName } from "@/domain/programme";
 import { buildReport, type Report } from "@/domain/reports";
 import { toCsv } from "@/lib/csv";
+import { publicEnv } from "@/lib/env";
+import { removeDeviceImage, storeDeviceImage } from "@/server/repositories/device-images";
 import { formatPhone } from "@/domain/phone";
 import type { StaffSession } from "@/server/auth/session";
 import { type QueueRow, supabaseStaffRepository as staff } from "@/server/repositories/staff";
@@ -126,6 +128,12 @@ const detailsSchema = z.object({
   flagColor: oneOf(BADGE_COLORS),
   tintColor: oneOf(TINT_COLORS),
   imageKey: z.enum(DEVICE_IMAGES.map((i) => i.key) as [string, ...string[]]).nullable(),
+  // Only photos we stored ourselves are accepted, never an arbitrary address.
+  imageUrl: z
+    .string()
+    .max(500)
+    .refine((u) => u.startsWith(`${publicEnv().NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/device-images/`))
+    .nullable(),
   specs: z.array(z.object({ label: z.string().trim().min(1).max(40), value: z.string().trim().min(1).max(120) })).max(20),
   goodFor: z.array(z.string().trim().min(1).max(30)).max(6),
   retail: z.boolean(),
@@ -160,6 +168,7 @@ export async function updateDevice(session: StaffSession, raw: unknown): Promise
 export async function deleteDevice(session: StaffSession, deviceId: string): Promise<MutationResult> {
   if (!canManageProgramme(session.role)) return NOT_ALLOWED;
   if (!/^[a-z0-9-]+$/.test(deviceId)) return INVALID;
+  const photo = await programme.getImageUrl(deviceId);
   try {
     await programme.deleteDevice(deviceId);
   } catch (e) {
@@ -170,8 +179,39 @@ export async function deleteDevice(session: StaffSession, deviceId: string): Pro
       message: inUse ? "Customers have applied for this device, so it can't be deleted. Hide it from the website instead." : undefined,
     };
   }
+  if (photo) await removeDeviceImage(photo);
   await staff.logAudit("device_deleted", "device", deviceId, {});
   return { ok: true };
+}
+
+const PHOTO_TYPES = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" } as const;
+const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
+
+/** True when the first bytes really are a JPEG, PNG or WebP, whatever the file claims to be. */
+function looksLikeImage(b: Buffer, type: keyof typeof PHOTO_TYPES): boolean {
+  if (type === "image/jpeg") return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
+  if (type === "image/png") return b.subarray(0, 4).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47]));
+  return b.subarray(0, 4).toString("ascii") === "RIFF" && b.subarray(8, 12).toString("ascii") === "WEBP";
+}
+
+export type UploadResult = { ok: true; url: string } | { ok: false; message: string };
+
+/** Uploads a device photo (JPEG, PNG or WebP, up to 2 MB) and returns its public address. */
+export async function uploadDevicePhoto(session: StaffSession, file: unknown): Promise<UploadResult> {
+  if (!canManageProgramme(session.role)) return { ok: false, message: "You are not allowed to do that." };
+  if (!(file instanceof File) || file.size === 0) return { ok: false, message: "Choose a photo first." };
+  const type = file.type as keyof typeof PHOTO_TYPES;
+  if (!(type in PHOTO_TYPES)) return { ok: false, message: "Use a JPEG, PNG or WebP photo." };
+  if (file.size > MAX_PHOTO_BYTES) return { ok: false, message: "The photo is over 2 MB. Make it smaller and try again." };
+  const bytes = Buffer.from(await file.arrayBuffer());
+  if (!looksLikeImage(bytes, type)) return { ok: false, message: "That file is not a valid photo." };
+  try {
+    const url = await storeDeviceImage(`${crypto.randomUUID()}.${PHOTO_TYPES[type]}`, bytes, type);
+    await staff.logAudit("device_photo_uploaded", "device", "-", { bytes: bytes.length });
+    return { ok: true, url };
+  } catch {
+    return { ok: false, message: "The upload failed. Please try again." };
+  }
 }
 
 // ---------------------------------------------------------------- reports and exports

@@ -17,6 +17,7 @@ import {
   createDevice,
   deleteDevice,
   updateDevice,
+  uploadDevicePhoto,
   setChampionActive,
   setDeviceActive,
   setLeadHandled,
@@ -158,4 +159,9 @@ export async function deleteDeviceAction(input: { deviceId: string }): Promise<M
   if (res.ok) updateTag("devices");
   revalidatePath("/portal/devices");
   return res;
+}
+
+export async function uploadDevicePhotoAction(formData: FormData): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
+  const session = await requireStaff(["iet_admin"]);
+  return uploadDevicePhoto(session, formData.get("photo"));
 }

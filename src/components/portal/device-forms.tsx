@@ -2,7 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { changePriceAction, createDeviceAction, deleteDeviceAction, updateDeviceAction } from "@/app/portal/actions";
+import Image from "next/image";
+import { changePriceAction, createDeviceAction, deleteDeviceAction, updateDeviceAction, uploadDevicePhotoAction } from "@/app/portal/actions";
 import { portalButton, portalInput } from "@/components/portal/ui";
 import {
   BADGE_COLORS,
@@ -24,6 +25,7 @@ export type DeviceDetails = {
   flagColor: string | null;
   tintColor: string | null;
   imageKey: string | null;
+  imageUrl: string | null;
   specs: { label: string; value: string }[];
   goodFor: string[];
   retail: boolean;
@@ -51,6 +53,7 @@ function readDetails(f: FormData): DeviceDetails {
     flagColor: String(f.get("flagColor") ?? "") || null,
     tintColor: String(f.get("tintColor") ?? "") || null,
     imageKey: String(f.get("imageKey") ?? "") || null,
+    imageUrl: String(f.get("imageUrl") ?? "") || null,
     specs: parseSpecs(String(f.get("specs") ?? "")),
     goodFor: String(f.get("goodFor") ?? "")
       .split(",")
@@ -59,6 +62,55 @@ function readDetails(f: FormData): DeviceDetails {
     retail: f.get("retail") === "on",
     sortOrder: num(f.get("sortOrder")),
   };
+}
+
+/** Uploads as soon as a file is chosen; the address is saved with the form like any other field. */
+function PhotoField({ initialUrl }: { initialUrl: string | null }) {
+  const [url, setUrl] = useState(initialUrl);
+  const [error, setError] = useState("");
+  const [pending, start] = useTransition();
+  function choose(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setError("");
+    start(async () => {
+      const body = new FormData();
+      body.set("photo", file);
+      try {
+        const res = await uploadDevicePhotoAction(body);
+        if (res.ok) setUrl(res.url);
+        else setError(res.message);
+      } catch {
+        setError("The upload failed. Please try again.");
+      }
+    });
+  }
+  return (
+    <div className={`${label} sm:col-span-2`}>
+      Photo (JPEG, PNG or WebP, up to 2 MB. A clear cut-out on a transparent background looks best.)
+      <input type="hidden" name="imageUrl" value={url ?? ""} />
+      <div className="flex flex-wrap items-center gap-4">
+        {url && (
+          <div className="relative h-20 w-28 overflow-hidden rounded-xl bg-brand-soft">
+            <Image src={url} alt="Uploaded device photo" fill sizes="112px" className="object-contain p-1" />
+          </div>
+        )}
+        <input type="file" accept="image/jpeg,image/png,image/webp" onChange={choose} disabled={pending} className="text-sm font-normal" />
+        {url && (
+          <button type="button" onClick={() => setUrl(null)} className="text-sm font-extrabold text-brand-red">
+            Remove photo
+          </button>
+        )}
+        {pending && <span className="text-sm font-bold text-brand-muted">Uploading…</span>}
+      </div>
+      {error && (
+        <span role="alert" className="text-xs font-bold text-brand-red">
+          {error}
+        </span>
+      )}
+    </div>
+  );
 }
 
 function DetailsFields({ d }: { d?: DeviceDetails }) {
@@ -96,8 +148,9 @@ function DetailsFields({ d }: { d?: DeviceDetails }) {
           ))}
         </select>
       </label>
+      <PhotoField initialUrl={d?.imageUrl ?? null} />
       <label className={label}>
-        Photo
+        Built-in photo (used if you upload none)
         <select name="imageKey" defaultValue={d?.imageKey ?? ""} className={portalInput}>
           <option value="">No photo</option>
           {DEVICE_IMAGES.map((i) => (
