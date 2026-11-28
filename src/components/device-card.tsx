@@ -8,7 +8,7 @@ import { DeviceImage } from "@/components/device-image";
 export function DeviceCard({ device }: { device: Device }) {
   const monthly = monthlyByPeriod(device);
   return (
-    <article className="flex flex-col overflow-hidden rounded-3xl border border-brand-line bg-white transition hover:shadow-lg">
+    <article className="flex flex-col overflow-hidden rounded-3xl border border-brand-line bg-white lift">
       <Link href={`/devices/${device.id}`} aria-label={`View ${device.name}`}>
         <DeviceImage device={device} />
       </Link>

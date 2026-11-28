@@ -1,4 +1,4 @@
-import { ScheduleTable, Timeline } from "@/components/tracking";
+import { Timeline } from "@/components/tracking";
 import { STATUS_LABELS } from "@/domain/permissions";
 import { formatNaira } from "@/domain/pricing";
 import { formatDate } from "@/lib/format";
@@ -44,13 +44,11 @@ export function ApplicationProgress({ app, showRepayments = false }: { app: Trac
       {showRepayments && (
         <section aria-label="Repayments">
           <h3 className="text-lg font-extrabold">Repayments</h3>
-          {delivered ? (
-            <div className="mt-2">
-              <ScheduleTable deliveredAt={delivered.at} months={app.periodMonths} monthlyNaira={monthly} />
-            </div>
-          ) : (
-            <p className="mt-1 text-sm text-brand-muted">Your repayment schedule appears here once your device is delivered.</p>
-          )}
+          <p className="mt-1 text-sm text-brand-muted">
+            {delivered
+              ? "Your repayment dates and amounts are set out in your financing agreement from LOTUS Bank. Contact support if you need a copy."
+              : "Your repayment dates are confirmed by LOTUS Bank in your financing agreement, after approval."}
+          </p>
         </section>
       )}
     </article>

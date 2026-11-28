@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { sendOtpAction, submitApplicationAction, verifyOtpAction } from "@/app/apply/actions";
+import { submitApplicationAction } from "@/app/apply/actions";
 import { DeviceImage } from "@/components/device-image";
 import { applicationRoute, quote, type Quote } from "@/domain/application";
 import type { Device } from "@/domain/device";
@@ -41,9 +41,8 @@ function useHydrated() {
   return useSyncExternalStore(noopSubscribe, () => true, () => false);
 }
 
-function isVerified(s: ApplyState): boolean {
-  const phone = normalisePhone(s.phone);
-  return Boolean(phone && s.phoneToken && s.verifiedPhone === phone);
+function hasValidPhone(s: ApplyState): boolean {
+  return normalisePhone(s.phone) !== null;
 }
 
 export function ApplyFlow({
@@ -74,9 +73,9 @@ export function ApplyFlow({
   const blocked =
     hydrated &&
     ((stepIndex >= 1 && chosen.length === 0) ||
-    (stepIndex >= 2 && !(s.details.fullName && isVerified(s))) ||
+    (stepIndex >= 2 && !(s.details.fullName && hasValidPhone(s))) ||
     (stepIndex >= 3 && !(s.consent.share && s.consent.terms)));
-  const redirectTo = chosen.length === 0 ? "/apply" : !(s.details.fullName && isVerified(s)) ? "/apply/details" : "/apply/repayment";
+  const redirectTo = chosen.length === 0 ? "/apply" : !(s.details.fullName && hasValidPhone(s)) ? "/apply/details" : "/apply/repayment";
   useEffect(() => {
     if (blocked) router.replace(redirectTo);
   }, [blocked, redirectTo, router]);
@@ -159,7 +158,7 @@ function Summary({ chosen, q, s }: { chosen: Device[]; q: Quote | null; s: Apply
             ))}
           </dl>
           <p className="text-xs text-brand-muted">
-            Sample amounts. LOTUS Bank confirms your rate and monthly payment before you sign.
+            Indicative amounts. LOTUS Bank confirms your rate and monthly payment before you sign.
           </p>
         </>
       )}
@@ -317,41 +316,8 @@ function DetailsStep({ s, employers }: { s: ApplyState; employers: Employer[] })
   const d = s.details;
   const set = (patch: Partial<ApplyState["details"]>) => updateApply((cur) => ({ details: { ...cur.details, ...patch } }));
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [otp, setOtp] = useState<{ sent: boolean; demoCode?: string; code: string; message: string }>({
-    sent: false,
-    code: "",
-    message: "",
-  });
-  const [pending, start] = useTransition();
-  const verified = isVerified(s);
+  const phoneOk = hasValidPhone(s);
   const salary = d.earning === "salary";
-
-  const OTP_ERRORS: Record<string, string> = {
-    invalid_phone: "Enter a Nigerian mobile number, for example 0803 118 2290.",
-    too_many_requests: "Too many codes requested. Please try again in an hour.",
-    sms_unavailable: "Text messages are not available yet.",
-    wrong_code: "That code is not right.",
-    no_code: "Request a new code first.",
-    expired: "That code has expired. Request a new one.",
-    too_many_attempts: "Too many wrong attempts. Request a new code.",
-  };
-
-  function sendCode() {
-    start(async () => {
-      const res = await sendOtpAction({ phone: s.phone });
-      setOtp(res.ok ? { sent: true, demoCode: res.demoCode, code: "", message: "" } : { ...otp, message: OTP_ERRORS[res.error] ?? "Something went wrong." });
-    });
-  }
-
-  function verifyCode() {
-    start(async () => {
-      const res = await verifyOtpAction({ phone: s.phone, code: otp.code });
-      if (res.ok) {
-        updateApply({ verifiedPhone: res.phone, phoneToken: res.token });
-        setOtp({ sent: false, code: "", message: "" });
-      } else setOtp({ ...otp, message: OTP_ERRORS[res.error] ?? "Something went wrong." });
-    });
-  }
 
   function next(e: React.FormEvent) {
     e.preventDefault();
@@ -362,7 +328,7 @@ function DetailsStep({ s, employers }: { s: ApplyState; employers: Employer[] })
     if (!d.address.trim()) err.address = "Enter your address";
     if (salary && !d.employerId && !d.employerName.trim()) err.employer = "Choose or enter your employer";
     if (!salary && !d.businessName.trim()) err.businessName = "Enter your business name";
-    if (!verified) err.phone = "Verify your phone number";
+    if (!phoneOk) err.phone = "Enter a Nigerian mobile number, for example 0803 118 2290";
     setErrors(err);
     if (Object.keys(err).length === 0) router.push("/apply/repayment");
   }
@@ -467,52 +433,14 @@ function DetailsStep({ s, employers }: { s: ApplyState; employers: Employer[] })
         <p className="mt-1 text-xs text-brand-muted">If your employer, group or an ADFP Champion gave you a code, enter it here.</p>
       </div>
 
-      <fieldset className={`${card} flex flex-col gap-3`}>
-        <b className="text-base">Verify your phone number</b>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-52 flex-1">
-            <Field label="Phone number" error={errors.phone}>
-              <input className={input} type="tel" autoComplete="tel" value={s.phone} onChange={(e) => updateApply({ phone: e.target.value })} />
-            </Field>
-          </div>
-          {verified ? (
-            <span className="rounded-full bg-brand-teal-tint px-4 py-3 font-extrabold text-brand-teal">✓ Verified</span>
-          ) : (
-            <button type="button" disabled={pending || !s.phone} onClick={sendCode} className="rounded-full bg-brand-indigo px-5 py-3 font-extrabold text-white disabled:opacity-50">
-              {otp.sent ? "Resend" : "Send code"}
-            </button>
-          )}
-        </div>
-        {otp.sent && !verified && (
-          <div className="flex flex-col gap-2">
-            <p className="text-sm text-brand-body">
-              Enter the 6-digit code we sent by SMS.{" "}
-              {otp.demoCode && <b>Demo code: {otp.demoCode}</b>}
-            </p>
-            <div className="flex flex-wrap items-end gap-3">
-              <label className="flex flex-col gap-1 text-sm font-bold">
-                Code
-                <input
-                  className="w-40 rounded-xl border-2 border-brand-line px-3 py-2 text-xl font-extrabold tracking-widest"
-                  inputMode="numeric"
-                  maxLength={6}
-                  autoComplete="one-time-code"
-                  value={otp.code}
-                  onChange={(e) => setOtp({ ...otp, code: e.target.value.replace(/\D/g, "") })}
-                />
-              </label>
-              <button type="button" disabled={pending || otp.code.length !== 6} onClick={verifyCode} className="rounded-full bg-brand-indigo px-5 py-3 font-extrabold text-white disabled:opacity-50">
-                Verify
-              </button>
-            </div>
-          </div>
-        )}
-        {otp.message && (
-          <p role="alert" className="text-sm font-bold text-brand-red">
-            {otp.message}
-          </p>
-        )}
-      </fieldset>
+      <div className={card}>
+        <Field label="Phone number" error={errors.phone}>
+          <input className={input} type="tel" autoComplete="tel" inputMode="tel" value={s.phone} onChange={(e) => updateApply({ phone: e.target.value })} />
+        </Field>
+        <p className="mt-1 text-xs text-brand-muted">
+          Use a number you answer. An ADFP agent will call you to confirm your application before it goes to LOTUS Bank.
+        </p>
+      </div>
 
       <div className="flex items-center justify-between">
         <Link href="/apply" className="font-extrabold text-brand-indigo">
@@ -634,7 +562,7 @@ function LotusStep({ s, chosen }: { s: ApplyState; chosen: Device[] }) {
 
   const ERRORS: Record<string, string> = {
     invalid_input: "Some details are missing or not valid. Please go back and check them.",
-    phone_not_verified: "Your phone verification has expired. Please go back and verify again.",
+    invalid_phone: "Check your phone number: it should be a Nigerian mobile number.",
     device_unavailable: "One of your devices is no longer available. Please review your application.",
     employer_unknown: "Your employer could not be found. Please go back and choose again.",
   };
@@ -661,8 +589,7 @@ function LotusStep({ s, chosen }: { s: ApplyState; chosen: Device[] }) {
             businessName: s.details.businessName || undefined,
             cac: s.details.cac || undefined,
           },
-          phone: s.verifiedPhone,
-          phoneToken: s.phoneToken,
+          phone: s.phone,
           repayment: { staffId: s.repayment.staffId || undefined, payday: s.repayment.payday || undefined },
           consents: { share: s.consent.share, terms: s.consent.terms },
           referralCode: s.referralCode.trim() || undefined,
@@ -680,11 +607,9 @@ function LotusStep({ s, chosen }: { s: ApplyState; chosen: Device[] }) {
   return (
     <div className="flex flex-col gap-5">
       <div className={`${card} flex flex-col items-center gap-4 text-center`}>
-        <b className="text-2xl text-brand-teal">LOTUS Bank</b>
-        <h1 className="max-w-lg text-3xl font-extrabold text-brand-ink">Next, LOTUS Bank checks your application.</h1>
+        <h1 className="max-w-lg text-3xl font-extrabold text-brand-ink">Ready to send your application?</h1>
         <p className="max-w-lg text-brand-body">
-          In the live service you continue on LOTUS Bank’s secure site, where they ask for your BVN, a valid ID and the
-          account you’ll repay from. ADFP never sees these details.
+          An ADFP agent will call you to confirm your details, then pass your application to LOTUS Bank for the credit decision. LOTUS Bank, not ADFP, asks for your BVN, valid ID and repayment account.
         </p>
         <button type="button" disabled={pending} onClick={submit} className="rounded-full bg-brand-teal px-8 py-4 text-lg font-extrabold text-white disabled:opacity-50">
           {pending ? "Sending…" : "Send my application →"}
@@ -694,9 +619,6 @@ function LotusStep({ s, chosen }: { s: ApplyState; chosen: Device[] }) {
             {error}
           </p>
         )}
-        <p className="text-sm text-brand-muted">
-          Demo: this sends your application to a simulated LOTUS Bank. A LOTUS officer approves it in the partner portal.
-        </p>
       </div>
       <Link href="/apply/repayment" className="font-extrabold text-brand-indigo">
         ← Back

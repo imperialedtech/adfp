@@ -13,7 +13,7 @@ export default function LoginPage() {
       <PageHead
         kicker="Log in"
         title="Log in to your account"
-        intro="Use the phone number you applied with. We’ll send you a one-time code."
+        intro="Enter the application code from your confirmation and the phone number you applied with."
       />
       <section className="mx-auto max-w-6xl px-5 py-12">
         <Suspense fallback={null}>

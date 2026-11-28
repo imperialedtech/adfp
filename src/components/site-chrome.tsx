@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BagLink } from "@/components/bag";
+import { MobileMenu } from "@/components/mobile-menu";
 
 const NAV = [
   { href: "/how-it-works", label: "How it works" },
@@ -9,42 +10,39 @@ const NAV = [
   { href: "/faq", label: "FAQ" },
 ];
 
-export function SampleDataBanner() {
-  return (
-    <div role="note" className="bg-brand-gold px-4 py-2 text-center text-sm font-bold text-brand-ink">
-      Demo version: devices, prices and applications shown here are sample data, not real offers.
-    </div>
-  );
-}
-
 export function SiteHeader() {
   return (
-    <header className="border-b border-brand-line bg-white">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2 px-5 py-4">
+    <header className="sticky top-0 z-40 border-b border-brand-line bg-white/90 backdrop-blur">
+      <div className="relative mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-3">
         <Link href="/" className="text-xl font-extrabold tracking-tight text-brand-indigo">
           ADFP
         </Link>
-        <nav aria-label="Main" className="order-3 w-full sm:order-none sm:w-auto">
-          <ul className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm font-semibold text-brand-body">
+        <nav aria-label="Main" className="hidden md:block">
+          <ul className="flex items-center gap-x-6 text-sm font-semibold text-brand-body">
             {NAV.map((n) => (
               <li key={n.href}>
-                <Link href={n.href} className="hover:text-brand-indigo">
+                <Link href={n.href} className="transition-colors hover:text-brand-indigo">
                   {n.label}
                 </Link>
               </li>
             ))}
           </ul>
         </nav>
-        <Link href="/account" className="text-sm font-bold text-brand-indigo">
-          Log in
-        </Link>
-        <BagLink />
-        <Link
-          href="/eligibility"
-          className="rounded-full bg-brand-red px-4 py-2 text-sm font-extrabold text-white hover:bg-brand-red-dark"
-        >
-          Check eligibility
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/account" className="hidden text-sm font-bold text-brand-indigo md:inline">
+            Log in
+          </Link>
+          <span className="hidden sm:inline">
+            <BagLink />
+          </span>
+          <Link
+            href="/eligibility"
+            className="rounded-full bg-brand-red px-4 py-2 text-sm font-extrabold text-white transition hover:bg-brand-red-dark active:scale-95"
+          >
+            Check eligibility
+          </Link>
+          <MobileMenu items={NAV} />
+        </div>
       </div>
     </header>
   );
@@ -104,8 +102,7 @@ export function SiteFooter() {
           <p className="max-w-3xl">
             Credit is provided by LOTUS Bank, subject to eligibility and approval. Monthly amounts are examples; your
             amount depends on the device, repayment period and credit decision. Devices are supplied and supported by
-            Imperial EdTech. SIM and data are provided by T2 Mobile. [Final credit disclosure wording to be approved by
-            LOTUS Bank.]
+            Imperial EdTech. SIM and data are provided by T2 Mobile.
           </p>
           <span className="flex gap-4">
             <Link href="/privacy" className="hover:text-white">

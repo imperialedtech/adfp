@@ -1,7 +1,7 @@
 import "server-only";
 import { getCustomerPhone, startCustomerSession, endCustomerSession } from "@/server/auth/customer-session";
 import { supabaseApplicationRepository as applications, type TrackedApplication } from "@/server/repositories/applications";
-import { sendOtp, verifyOtp, type SendResult } from "@/server/services/otp";
+import { normalisePhone } from "@/domain/phone";
 
 export type { TrackedApplication };
 
@@ -14,15 +14,19 @@ export async function trackByCode(rawCode: string): Promise<TrackedApplication |
   return applications.findTrackedByCode(code);
 }
 
-export const requestLoginCode = (phone: string): Promise<SendResult> => sendOtp(phone);
+export type LoginResult = { ok: true } | { ok: false; error: "not_found" };
 
-export type LoginResult = { ok: true } | { ok: false; error: string };
-
-/** Verifies the one-time code and, if right, signs the customer in (7-day cookie). */
-export async function completeLogin(phone: string, code: string): Promise<LoginResult> {
-  const res = await verifyOtp(phone, code);
-  if (!res.ok) return res;
-  await startCustomerSession(res.phone);
+/**
+ * Signs a customer in with the application code they were given plus the phone number on that application.
+ * No SMS yet: the code is the secret. The answer never says which of the two was wrong.
+ */
+export async function loginWithCode(rawCode: string, rawPhone: string): Promise<LoginResult> {
+  const phone = normalisePhone(rawPhone);
+  const code = rawCode.trim().toUpperCase();
+  if (!phone || !CODE.test(code)) return { ok: false, error: "not_found" };
+  const mine = await applications.listTrackedByPhone(phone);
+  if (!mine.some((a) => a.code === code)) return { ok: false, error: "not_found" };
+  await startCustomerSession(phone);
   return { ok: true };
 }
 

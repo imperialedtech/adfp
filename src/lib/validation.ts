@@ -13,6 +13,10 @@ export const eligibilityAnswersSchema = z.object(
   ) as Record<"earn" | "work" | "pay" | "state", z.ZodEnum<{ [k: string]: string }>>,
 );
 
+// `website` is a honeypot: real visitors never see or fill it, many bots do.
+const honeypot = z.string().max(0).optional();
+
+export const loginSchema = z.object({ code: required(20), phone: required(20) });
 export const phoneInputSchema = z.object({ phone: required(20) });
 export const verifyOtpSchema = z.object({ phone: required(20), code: z.string().trim().regex(/^\d{6}$/) });
 
@@ -44,7 +48,6 @@ export const applicationSchema = z
       cac: text(40).optional(),
     }),
     phone: required(20),
-    phoneToken: required(600),
     repayment: z.object({ staffId: text(60).optional(), payday: text(60).optional() }),
     consents: z.object({ share: z.literal(true), terms: z.literal(true) }),
     referralCode: text(40).optional(),
@@ -55,9 +58,6 @@ export const applicationSchema = z
 export type ApplicationInput = z.infer<typeof applicationSchema>;
 
 // ---------------------------------------------------------------- public programme forms
-// `website` is a honeypot: real visitors never see or fill it, many bots do.
-const honeypot = z.string().max(0).optional();
-
 export const organisationSchema = z.object({
   name: required(160),
   type: z.enum(ORG_TYPES),

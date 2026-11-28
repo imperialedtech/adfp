@@ -13,7 +13,7 @@ export default async function RepaymentsPage() {
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">
       <h1 className="text-3xl font-extrabold text-brand-indigo">Repayments</h1>
       <p className="mt-2 max-w-2xl rounded-xl bg-brand-sand p-3 text-sm">
-        Sample view. Figures come from the agreed monthly amounts of delivered devices. Real collected, due and overdue
+        Expected figures only. They come from the agreed monthly amounts of delivered devices. Real collected, due and overdue
         amounts arrive when LOTUS Bank shares repayment data.
       </p>
       <dl className="mt-6 grid gap-3 sm:grid-cols-2">

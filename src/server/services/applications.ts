@@ -3,8 +3,6 @@ import { applicationRoute, quote, QuoteError, canApplyFor } from "@/domain/appli
 import { evaluate, isComplete } from "@/domain/eligibility";
 import { normalisePhone } from "@/domain/phone";
 import { type ApplicationInput, applicationSchema } from "@/lib/validation";
-import { adapterMode, mockLotus } from "@/server/adapters";
-import { verifyPhoneToken } from "@/server/auth/otp-token";
 import {
   type ApplicationSummary,
   type SubmitPayload,
@@ -14,11 +12,11 @@ import { supabaseDeviceRepository as devices } from "@/server/repositories/devic
 import { supabaseProgrammeRepository as programme } from "@/server/repositories/programme";
 
 /** Bump when the consent wording changes, so every consent record names the text that was agreed. */
-const CONSENT_TEXT_VERSION = "demo-v0";
+const CONSENT_TEXT_VERSION = "v1-draft";
 
 export type SubmitResult =
   | { ok: true; code: string }
-  | { ok: false; error: "invalid_input" | "phone_not_verified" | "device_unavailable" | "employer_unknown" };
+  | { ok: false; error: "invalid_input" | "invalid_phone" | "device_unavailable" | "employer_unknown" };
 
 /**
  * Creates an application from validated input. Every price is recomputed here from the
@@ -30,7 +28,7 @@ export async function submitApplication(raw: unknown): Promise<SubmitResult> {
   const input: ApplicationInput = parsed.data;
 
   const phone = normalisePhone(input.phone);
-  if (!phone || !verifyPhoneToken(input.phoneToken, phone)) return { ok: false, error: "phone_not_verified" };
+  if (!phone) return { ok: false, error: "invalid_phone" };
 
   const catalogue = await devices.list();
   const chosen = input.deviceIds.map((id) => catalogue.find((d) => d.id === id));
@@ -98,16 +96,7 @@ export async function submitApplication(raw: unknown): Promise<SubmitResult> {
 
   const code = await applications.submit(payload);
 
-  // LOTUS is mocked until partner items L1 to L10 are answered: the portal acts as the decision maker.
-  if (adapterMode("LOTUS") === "mock") {
-    const { reference } = await mockLotus.submitApplication({
-      applicationCode: code,
-      customerRef: phone,
-      monthlyNaira: priced.monthlyTotal,
-      months: input.months,
-    });
-    await applications.setLotusReference(code, reference);
-  }
+  // LOTUS handover is manual for now: staff pick the application up from the portal queue.
   return { ok: true, code };
 }
 

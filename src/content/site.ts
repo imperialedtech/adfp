@@ -42,7 +42,7 @@ export const FAQ: { q: string; a: string }[] = [
 export const HOME_STEPS = [
   { n: "01", title: "Check eligibility", body: "Answer four questions about how you earn and where you work.", note: "About 2 minutes", bg: "#EFEBFF", fg: "#22128C" },
   { n: "02", title: "Pick your device", body: "Choose a smartphone, tablet or laptop and see your monthly amount upfront.", note: "Prices shown before you apply", bg: "#FFEDE3", fg: "#C2410C" },
-  { n: "03", title: "Get approved by LOTUS Bank", body: "Apply on LOTUS Bank’s secure page. No collateral or guarantor needed.", note: "Quick credit decision", bg: "#E3F6F4", fg: "#0B6466" },
+  { n: "03", title: "Get approved by LOTUS Bank", body: "We confirm your details by phone and send your application to LOTUS Bank. No collateral or guarantor needed.", note: "Quick credit decision", bg: "#E3F6F4", fg: "#0B6466" },
   { n: "04", title: "Collect it, connected", body: "Delivered or picked up nearby, set up by IET with a T2 SIM and data inside.", note: "Ready to use on day one", bg: "#FFF1D6", fg: "#9A5B00" },
 ];
 

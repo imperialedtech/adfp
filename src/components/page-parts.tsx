@@ -53,7 +53,7 @@ export function ButtonLink({
     line: "border-2 border-brand-line bg-white text-brand-indigo hover:border-brand-indigo",
   }[variant];
   return (
-    <Link href={href} className={`inline-block rounded-full px-6 py-3 font-extrabold ${styles}`}>
+    <Link href={href} className={`inline-block rounded-full px-6 py-3 font-extrabold transition active:scale-95 ${styles}`}>
       {children}
     </Link>
   );
@@ -83,7 +83,7 @@ export function PartnerCards() {
       {PARTNERS.map((p) => (
         <article
           key={p.name}
-          className="flex flex-col gap-4 rounded-3xl border border-brand-line bg-white p-6"
+          className="lift flex flex-col gap-4 rounded-3xl border border-brand-line bg-white p-6"
           style={{ borderTop: `6px solid ${p.color}` }}
         >
           <h3 className="text-xl font-extrabold text-brand-ink">{p.name}</h3>

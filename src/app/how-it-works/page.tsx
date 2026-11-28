@@ -50,7 +50,7 @@ export default async function HowItWorksPage() {
               Example: {example.name}
             </h2>
             <p className="mt-1 text-sm text-brand-muted">
-              Sample amounts. LOTUS Bank confirms your rate and monthly payment before you sign.
+              Indicative amounts. LOTUS Bank confirms your rate and monthly payment before you sign.
             </p>
             <div className="mt-4 overflow-x-auto">
               <table className="w-full min-w-[420px] text-left tabular-nums">

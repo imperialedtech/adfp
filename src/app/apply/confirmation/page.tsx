@@ -58,8 +58,7 @@ async function Confirmation({ searchParams }: Props) {
       </span>
       <h1 className="mt-4 text-3xl font-extrabold text-brand-ink">Application received, {summary.firstName}.</h1>
       <p className="mt-2 text-brand-body">
-        Your application is with LOTUS Bank for a credit decision. Keep your application code: you will need it to
-        track your device.
+        We have your application. An ADFP agent will call you on the number you gave to confirm it, then we send it to LOTUS Bank for a credit decision. Keep your application code: you need it to track your device and log in.
       </p>
       <dl className="mt-6 divide-y divide-brand-line">
         {rows.map(([k, v]) => (
@@ -69,9 +68,6 @@ async function Confirmation({ searchParams }: Props) {
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-sm text-brand-muted">
-        Demo version: this is a sample application. LOTUS Bank’s decision is simulated in the partner portal.
-      </p>
       <div className="mt-6 flex flex-wrap gap-3">
         <ButtonLink href={`/track/${summary.code}`}>Track my device →</ButtonLink>
         <ButtonLink href="/" variant="line">

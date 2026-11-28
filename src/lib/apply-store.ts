@@ -31,9 +31,6 @@ export type ApplyState = {
     cac: string;
   };
   phone: string;
-  /** Canonical phone that was verified, and the signed proof from the server. */
-  verifiedPhone: string;
-  phoneToken: string;
   repayment: { staffId: string; payday: string };
   /** Optional organisation or Champion code. */
   referralCode: string;
@@ -61,8 +58,6 @@ export const INITIAL_STATE: ApplyState = {
     cac: "",
   },
   phone: "",
-  verifiedPhone: "",
-  phoneToken: "",
   repayment: { staffId: "", payday: "" },
   referralCode: "",
   consent: { share: false, terms: false },
