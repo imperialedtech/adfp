@@ -18,6 +18,8 @@ export const LIMITS = {
   resetPerIp: { bucket: "reset-ip", max: 10, windowSeconds: 60 * 60 },
   resetPerEmail: { bucket: "reset-email", max: 5, windowSeconds: 60 * 60 },
   linkPerAccount: { bucket: "link-account", max: 10, windowSeconds: 15 * 60 },
+  staffLoginPerIp: { bucket: "staff-ip", max: 20, windowSeconds: 15 * 60 },
+  staffLoginPerEmail: { bucket: "staff-email", max: 8, windowSeconds: 15 * 60 },
   formPerIp: { bucket: "form-ip", max: 10, windowSeconds: 60 * 60 },
 } satisfies Record<string, Limit>;
 

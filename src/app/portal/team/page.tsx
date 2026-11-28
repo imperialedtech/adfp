@@ -12,7 +12,7 @@ export default async function TeamPage() {
     <main className="mx-auto w-full max-w-6xl flex-1 px-5 py-10">
       <h1 className="text-3xl font-extrabold text-brand-indigo">Team</h1>
       <p className="mt-2 max-w-2xl text-brand-body">
-        Every account needs two-factor sign-in. Each partner role can do only its own step: LOTUS decides, IET sets up
+        Each partner role can do only its own step: LOTUS decides, IET sets up
         and delivers, T2 activates SIMs.
       </p>
       <div className="mt-6">

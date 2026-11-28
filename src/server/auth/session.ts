@@ -26,8 +26,10 @@ export async function getAuthState(): Promise<AuthState> {
     .maybeSingle<{ kind: string; staff_role: StaffRole | null; display_name: string; disabled: boolean }>();
   if (!profile || profile.kind !== "staff" || !profile.staff_role || profile.disabled) return { state: "not_staff" };
 
+  // Two-factor is a switch kept in the database (see staff_mfa_required). When it is off, a password is enough.
+  const { data: mfaRequired } = await supabase.rpc("staff_mfa_required");
   const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-  if (aal?.currentLevel === "aal2") {
+  if (mfaRequired === false || aal?.currentLevel === "aal2") {
     return {
       state: "ready",
       session: {
@@ -62,6 +64,13 @@ export async function signInWithPassword(email: string, password: string): Promi
   const supabase = await createUserClient();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   return error ? { ok: false, error: "invalid_credentials" } : { ok: true };
+}
+
+/** Sets a new password for the signed-in staff member. */
+export async function changePassword(newPassword: string): Promise<{ ok: boolean }> {
+  const supabase = await createUserClient();
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  return { ok: !error };
 }
 
 export async function signOut(): Promise<void> {

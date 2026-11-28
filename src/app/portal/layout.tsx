@@ -55,9 +55,9 @@ async function PortalBar() {
           {canManageTeam(session.role) && <Link href="/portal/team">Team</Link>}
         </nav>
         <div className="flex items-center gap-4">
-          <span>
+          <Link href="/portal/account" className="hover:underline">
             {session.displayName} · {ROLE_LABELS[session.role]}
-          </span>
+          </Link>
           <form action={signOutAction}>
             <button className="rounded-full border border-white/40 px-3 py-1 font-bold hover:bg-white/10">Sign out</button>
           </form>

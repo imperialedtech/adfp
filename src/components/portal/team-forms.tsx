@@ -75,7 +75,7 @@ export function CreateStaffForm() {
             Temporary password (shown once, share it privately):{" "}
             <code className="font-extrabold">{created.temporaryPassword}</code>
           </p>
-          <p className="mt-1 text-sm text-brand-muted">They must set up an authenticator app at first sign-in.</p>
+          <p className="mt-1 text-sm text-brand-muted">They should change this password after signing in.</p>
         </div>
       )}
     </div>

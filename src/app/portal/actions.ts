@@ -3,7 +3,9 @@
 import { redirect } from "next/navigation";
 import { revalidatePath, updateTag } from "next/cache";
 import { z } from "zod";
+import { allow, clientIp, LIMITS } from "@/server/services/rate-limit";
 import {
+  changePassword,
   finishMfaEnrolment,
   requireStaff,
   signInWithPassword,
@@ -40,6 +42,11 @@ const code6 = z.string().trim().regex(/^\d{6}$/);
 export async function signInAction(input: { email: string; password: string }): Promise<{ ok: false; error: string } | never> {
   const parsed = credentials.safeParse(input);
   if (!parsed.success) return { ok: false, error: "invalid_credentials" };
+  const within = await allow([
+    { limit: LIMITS.staffLoginPerIp, key: await clientIp() },
+    { limit: LIMITS.staffLoginPerEmail, key: parsed.data.email.toLowerCase() },
+  ]);
+  if (!within) return { ok: false, error: "too_many_requests" };
   const res = await signInWithPassword(parsed.data.email, parsed.data.password);
   if (!res.ok) return res;
   redirect("/portal");
@@ -164,4 +171,12 @@ export async function deleteDeviceAction(input: { deviceId: string }): Promise<M
 export async function uploadDevicePhotoAction(formData: FormData): Promise<{ ok: true; url: string } | { ok: false; message: string }> {
   const session = await requireStaff(["iet_admin"]);
   return uploadDevicePhoto(session, formData.get("photo"));
+}
+
+export async function changePasswordAction(input: { password: string }): Promise<{ ok: boolean; message?: string }> {
+  await requireStaff();
+  const parsed = z.string().min(12, "Use at least 12 characters").max(100).safeParse(input.password);
+  if (!parsed.success) return { ok: false, message: parsed.error.issues[0]?.message };
+  const res = await changePassword(parsed.data);
+  return res.ok ? { ok: true } : { ok: false, message: "Could not change the password. Please try again." };
 }

@@ -13,7 +13,8 @@ export function LoginForm({ notice }: { notice?: string }) {
     const f = new FormData(e.currentTarget);
     start(async () => {
       const res = await signInAction({ email: String(f.get("email") ?? ""), password: String(f.get("password") ?? "") });
-      if (res && !res.ok) setError("That email and password do not match a staff account.");
+      if (res && !res.ok)
+        setError(res.error === "too_many_requests" ? "Too many attempts. Please wait 15 minutes and try again." : "That email and password do not match a staff account.");
     });
   }
 
@@ -37,7 +38,7 @@ export function LoginForm({ notice }: { notice?: string }) {
       <button disabled={pending} className={portalButton}>
         {pending ? "Signing in…" : "Sign in"}
       </button>
-      <p className="text-xs text-brand-muted">Accounts are created by an IET administrator. You will be asked for an authenticator code next.</p>
+      <p className="text-xs text-brand-muted">Accounts are created by an IET administrator.</p>
     </form>
   );
 }

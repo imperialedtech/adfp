@@ -19,6 +19,7 @@ What is built into the code is ticked. What still needs a person, an account or 
 - [ ] Supabase on a paid plan (free projects pause when idle) with daily backups; do one test restore
 - [ ] Error monitoring (for example Sentry) and an uptime check on `/api/health`, with alerts to a named person
 - [ ] A named person who checks the portal queue and calls applicants every working day
+- [ ] **Turn two-factor sign-in back on** before real customer data: `npm run staff:mfa -- on` (it is OFF for now, so staff sign in with a password only; staff are then guided through setting up an authenticator app)
 - [ ] Staff accounts created for IET, LOTUS and T2, each with two-factor set up (`npm run staff:create`)
 - [ ] Remove or archive test applications before launch
 - [ ] Content Security Policy added once the production host is known (needs a per-request nonce with this Next.js setup)

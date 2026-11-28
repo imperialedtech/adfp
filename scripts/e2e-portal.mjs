@@ -35,11 +35,18 @@ const { data: appRow } = await admin.from("applications").select("id").eq("code"
 const id = appRow.id;
 const advance = (client, to) => client.rpc("advance_application", { p_application_id: id, p_to: to });
 
-// Password only (no second factor): no powers at all.
+// Password only (no second factor): no powers at all, when the two-factor switch is on.
+// The switch is off in normal use, so this check turns it on for a moment and puts it back afterwards.
+const before = (await admin.from("app_settings").select("value").eq("key", "staff_mfa_required").maybeSingle()).data?.value ?? "true";
+await admin.from("app_settings").upsert({ key: "staff_mfa_required", value: "true" });
 const weak = await login(emails.lotus, { mfa: false });
 const weakApps = await weak.from("applications").select("id");
 check("password-only session sees no applications", (weakApps.data ?? []).length === 0);
 check("password-only session cannot approve", (await advance(weak, "approved")).error !== null);
+await admin.from("app_settings").upsert({ key: "staff_mfa_required", value: before });
+const open = await login(emails.lotus, { mfa: false });
+check("a signed-in staff client can read the two-factor switch", (await open.rpc("staff_mfa_required")).data === (before === "true"));
+check("with two-factor off, a password-only session gets its role", before === "true" || (await open.from("applications").select("id").eq("id", id)).data?.length === 1);
 
 const lotus = await login(emails.lotus);
 const iet = await login(emails.iet);

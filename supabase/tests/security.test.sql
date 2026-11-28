@@ -203,6 +203,9 @@ end $$;
 reset role;
 
 -- ---------------------------------------------------------------- two-factor gate and audit log
+-- These checks run with the switch ON (changed inside this test transaction only, then rolled back).
+reset role;
+update public.app_settings set value = 'true' where key = 'staff_mfa_required';
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated","aal":"aal1"}', true);
 do $$
@@ -288,6 +291,34 @@ set local role authenticated;
 do $$
 begin
   begin perform count(*) from public.customer_account_applications; raise exception 'authenticated read account links';
+  exception when insufficient_privilege then null; end;
+end $$;
+reset role;
+
+-- ---------------------------------------------------------------- two-factor switch
+reset role;
+update public.app_settings set value = 'false' where key = 'staff_mfa_required';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated","aal":"aal1"}', true);
+do $$
+begin
+  if public.staff_mfa_required() then raise exception 'switch should be off'; end if;
+  if public.current_staff_role() is null then raise exception 'with two-factor off, a password-only staff session must hold its role'; end if;
+end $$;
+reset role;
+delete from public.app_settings where key = 'staff_mfa_required';
+set local role authenticated;
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000a2","role":"authenticated","aal":"aal1"}', true);
+do $$
+begin
+  if not public.staff_mfa_required() then raise exception 'a missing setting must mean two-factor is required'; end if;
+  if public.current_staff_role() is not null then raise exception 'a missing setting must not weaken the gate'; end if;
+end $$;
+reset role;
+set local role anon;
+do $$
+begin
+  begin perform count(*) from public.app_settings; raise exception 'anon read app_settings';
   exception when insufficient_privilege then null; end;
 end $$;
 reset role;
