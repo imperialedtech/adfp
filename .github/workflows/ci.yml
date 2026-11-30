@@ -18,4 +18,5 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
-      - run: npm run build
+      # No build step here on purpose: the production build reads live data and needs the Supabase secret key,
+      # which should not be given to GitHub. The hosting platform runs `npm run build` with the real settings.
