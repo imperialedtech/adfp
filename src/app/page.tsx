@@ -4,7 +4,6 @@ import { Carousel } from "@/components/carousel";
 import { PricePicker } from "@/components/price-picker";
 import { HomeHero } from "@/components/home-hero";
 import { ProductTile } from "@/components/product-tile";
-import { PartnerStrip } from "@/components/partner-strip";
 import { StepTabs } from "@/components/step-tabs";
 import { AudienceShowcase } from "@/components/audience-showcase";
 import { JoinTabs } from "@/components/join-tabs";
@@ -77,11 +76,7 @@ export default async function Home() {
   return (
     <main className="flex-1">
       {/* Hero */}
-      <div className="px-3 pt-3 sm:px-5">
-        <div className="mx-auto max-w-6xl">
-          <HomeHero />
-        </div>
-      </div>
+      <HomeHero />
 
       {/* Feature strip */}
       <section aria-label="Why ADFP" className="px-5 pt-6">
@@ -249,14 +244,6 @@ export default async function Home() {
         <h2 className="mt-1 mb-6 text-3xl font-extrabold text-white">Built for everyone who works.</h2>
         <AudienceShowcase />
       </Band>
-
-      {/* Partners */}
-      <section aria-labelledby="partners" className="border-y border-brand-line py-12">
-        <h2 id="partners" className="mb-7 px-5 text-center text-3xl font-extrabold text-brand-heading">
-          Meet the official partners.
-        </h2>
-        <PartnerStrip />
-      </section>
 
       {/* FAQ */}
       <Band>

@@ -11,6 +11,8 @@ const SLIDES = [
   { file: "rev-orion.webp", kicker: "Light and quick", title: "Rev Orion 12\"", line: "Your office, in your bag.", text: "No collateral and no guarantor. Delivered to you or collected from a LOTUS branch.", href: "/devices" },
 ];
 
+const SPARKS = [6, 14, 23, 31, 42, 53, 61, 70, 78, 86, 93];
+
 const ARROW = "M5 12h14M13 6l6 6-6 6";
 
 /** Dark, full-width hero with one device per slide, dots and previous/next arrows. */
@@ -31,9 +33,16 @@ export function HomeHero() {
   };
 
   return (
-    <section aria-roledescription="carousel" aria-label="Featured devices" className="relative overflow-hidden rounded-[1.75rem] bg-brand-band text-white" style={{ background: "radial-gradient(120% 120% at 80% 20%, #3526b0 0%, #1b1070 45%, #0b0728 100%)" }}>
-      <div aria-hidden className="drift pointer-events-none absolute -right-24 top-10 h-96 w-96 rounded-full bg-brand-teal-bright/20 blur-3xl" />
-      <div className="relative grid min-h-[26rem] items-center gap-4 px-6 py-10 sm:px-12 md:min-h-[31rem] md:grid-cols-2">
+    <section aria-roledescription="carousel" aria-label="Featured devices" className="relative w-full overflow-hidden bg-brand-band text-white" style={{ background: "radial-gradient(120% 120% at 80% 20%, #3526b0 0%, #1b1070 45%, #0b0728 100%)" }}>
+      {/* Background effects: grid, drifting colour orbs, rising sparks and a sweeping light. */}
+      <div aria-hidden className="hero-grid pointer-events-none absolute inset-0" />
+      <div aria-hidden className="drift pointer-events-none absolute -right-24 top-0 h-[28rem] w-[28rem] rounded-full bg-brand-teal-bright/25 blur-3xl" />
+      <div aria-hidden className="drift pointer-events-none absolute -left-32 bottom-0 h-[26rem] w-[26rem] rounded-full bg-brand-red/20 blur-3xl" style={{ animationDelay: "-6s" }} />
+      <div aria-hidden className="hero-sweep pointer-events-none absolute inset-0" />
+      {SPARKS.map((l, k) => (
+        <span key={k} aria-hidden className="hero-spark pointer-events-none absolute bottom-0 h-1.5 w-1.5 rounded-full bg-white/70" style={{ left: `${l}%`, animationDelay: `${(k * 1.3) % 7}s`, animationDuration: `${7 + (k % 4) * 2}s` }} />
+      ))}
+      <div className="relative mx-auto grid min-h-[30rem] max-w-7xl items-center gap-4 px-6 py-12 sm:px-12 md:min-h-[36rem] md:grid-cols-2">
         <div className="relative z-10 flex flex-col gap-4">
           {SLIDES.map((s, k) => (
             <div key={s.title} aria-hidden={k !== i} className={k === i ? "rise flex flex-col gap-4" : "hidden"}>
@@ -53,6 +62,7 @@ export function HomeHero() {
         <div className="relative h-64 md:h-[26rem]">
           {SLIDES.map((s, k) => (
             <div key={s.file} aria-hidden={k !== i} className={`absolute inset-0 transition-all duration-700 motion-reduce:transition-none ${k === i ? "translate-x-0 opacity-100" : "translate-x-10 opacity-0"}`}>
+              <div aria-hidden className="absolute inset-[12%] rounded-full bg-brand-teal-bright/30 blur-3xl" />
               <div className="float absolute inset-[4%]">
                 <Image src={`/images/${s.file}`} alt={s.title} fill priority={k === 0} sizes="(min-width: 768px) 45vw, 100vw" className="object-contain drop-shadow-[0_30px_40px_rgba(0,0,0,0.5)]" />
               </div>
@@ -60,7 +70,7 @@ export function HomeHero() {
           ))}
         </div>
       </div>
-      <div className="absolute inset-x-6 bottom-5 flex items-center justify-between sm:inset-x-12">
+      <div className="absolute inset-x-6 bottom-5 mx-auto flex max-w-7xl items-center justify-between sm:inset-x-12">
         <div className="flex items-center gap-2">
           {SLIDES.map((s, k) => (
             <button key={s.title} type="button" aria-label={`Show ${s.title}`} aria-current={k === i} onClick={() => { setPlaying(false); setI(k); }} className={`h-2 rounded-full transition-all ${k === i ? "w-9 bg-white" : "w-2 bg-white/40"}`} />

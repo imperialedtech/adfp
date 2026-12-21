@@ -273,3 +273,15 @@ details.faq[open]::details-content { block-size: auto; }
 @media (prefers-reduced-motion: reduce) {
   .panel, .panel-photo, .panel-more { transition: none; }
 }
+
+/* Home hero effects. */
+.hero-grid {
+  background-image: linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: radial-gradient(ellipse at 70% 40%, #000 20%, transparent 75%);
+}
+@keyframes spark { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 100% { transform: translateY(-30rem); opacity: 0; } }
+.hero-spark { animation: spark 9s linear infinite; }
+@keyframes sweep { 0% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+.hero-sweep { background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.07) 50%, transparent 60%); animation: sweep 9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .hero-spark, .hero-sweep { animation: none; } .hero-spark { display: none; } }
