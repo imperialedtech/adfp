@@ -1,6 +1,5 @@
-import { Band, ButtonLink, FaqList, Kicker } from "@/components/page-parts";
+import { Band, ButtonLink, Kicker } from "@/components/page-parts";
 import { Reveal } from "@/components/reveal";
-import { Carousel } from "@/components/carousel";
 import { PricePicker } from "@/components/price-picker";
 import { HomeHero } from "@/components/home-hero";
 import { ProductTile } from "@/components/product-tile";
@@ -19,14 +18,6 @@ const FEATURES = [
   { title: "1-year warranty", line: "Local repairs and support", icon: "M20 12a8 8 0 1 1-3-6.2M20 4v5h-5" },
 ];
 
-const BRANDS = [
-  { name: "Imperial EdTech", file: "IET.png", w: 190, h: 32 },
-  { name: "Rev", file: null, w: 0, h: 0 },
-  { name: "MobiWire", file: null, w: 0, h: 0 },
-  { name: "LOTUS Bank", file: "LOTUS.svg", w: 90, h: 36 },
-  { name: "T2 Mobile", file: "T2.svg", w: 56, h: 44 },
-];
-
 function SectionHead({ title, sub }: { title: string; sub?: string }) {
   return (
     <div className="mb-5 flex items-end justify-between gap-4">
@@ -42,15 +33,6 @@ function SectionHead({ title, sub }: { title: string; sub?: string }) {
     </div>
   );
 }
-
-const INCLUDED = [
-  { big: "1", title: "Year warranty", line: "Local repairs and support.", fg: "#C8102E" },
-  { big: "IET", title: "Set-up included", line: "Windows, updates and apps installed.", fg: "#C2410C" },
-  { big: "0", title: "Collateral needed", line: "No guarantor either.", fg: "#0B6466" },
-  { big: "SIM", title: "Help getting connected", line: "Activate your SIM at your nearest T2 Mobile outlet.", fg: "#9A5B00" },
-  { big: "✓", title: "Delivery or collection", line: "Delivered to you, or collected from a LOTUS branch.", fg: "#22128C" },
-  { big: "?", title: "A person to talk to", line: "Monday to Saturday, 8am to 6pm.", fg: "#1D4F7A" },
-];
 
 const SUPPORT = [
   ["Set up before you get it", "Windows, updates and apps installed."],
@@ -129,25 +111,6 @@ export default async function Home() {
         </div>
       </section>
 
-      {/* Shop by brand */}
-      <Band>
-        <SectionHead title="Shop by Brand" />
-        <ul className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-          {BRANDS.map((b) => (
-            <li key={b.name}>
-              <Link href="/devices" className="lift flex h-24 flex-col items-center justify-center gap-2 rounded-2xl border border-brand-line bg-surface p-3">
-                {b.file ? (
-                  <Image src={`/images/${b.file}`} alt="" width={b.w} height={b.h} unoptimized className="h-8 w-auto object-contain" />
-                ) : (
-                  <span className="text-xl font-extrabold tracking-tight text-brand-heading">{b.name}</span>
-                )}
-                <span className="text-xs font-semibold text-brand-body">{b.name}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Band>
-
       {/* Best deals */}
       <section className="px-5 pb-16">
         <div className="mx-auto max-w-6xl">
@@ -159,25 +122,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-
-      {/* What comes with a device */}
-      <Band className="overflow-hidden bg-brand-soft">
-        <Reveal>
-          <Kicker>Every device comes with</Kicker>
-          <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">More than the box.</h2>
-        </Reveal>
-        <Reveal className="mt-6">
-          <Carousel label="What your device comes with">
-            {INCLUDED.map((c) => (
-              <div key={c.title} className="flex w-full flex-col gap-3 rounded-3xl border border-brand-line bg-surface p-7" style={{ "--accent": c.fg } as React.CSSProperties}>
-                <span className="accent-text text-6xl font-extrabold leading-none">{c.big}</span>
-                <h3 className="text-xl font-extrabold text-brand-ink">{c.title}</h3>
-                <p className="text-brand-body">{c.line}</p>
-              </div>
-            ))}
-          </Carousel>
-        </Reveal>
-      </Band>
 
       {/* How it works */}
       <Band>
@@ -243,25 +187,6 @@ export default async function Home() {
         <Kicker color="#FF9760">Who it’s for</Kicker>
         <h2 className="mt-1 mb-6 text-3xl font-extrabold text-white">Built for everyone who works.</h2>
         <AudienceShowcase />
-      </Band>
-
-      {/* FAQ */}
-      <Band>
-        <Reveal className="grid gap-10 lg:grid-cols-2">
-          <div>
-            <Kicker>Questions</Kicker>
-            <h2 className="mt-1 text-3xl font-extrabold text-brand-ink">Questions?</h2>
-            <div className="mt-6">
-              <ButtonLink href="/help" variant="line">Talk to a person</ButtonLink>
-            </div>
-          </div>
-          <div>
-            <FaqList limit={5} />
-            <Link href="/faq" className="mt-4 inline-block font-extrabold text-brand-heading">
-              All questions →
-            </Link>
-          </div>
-        </Reveal>
       </Band>
 
       {/* Organisations and Champions */}
