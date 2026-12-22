@@ -23,21 +23,21 @@ export function AudienceShowcase() {
   }, [index, playing]);
 
   return (
-    <div className="grid gap-5 lg:grid-cols-[1fr_1.6fr]">
-      <div role="group" aria-label="Who are you?" className="flex flex-col gap-3">
+    <div className="grid gap-5 lg:grid-cols-[1fr_1.6fr] lg:items-stretch">
+      <div role="group" aria-label="Who are you?" className="relative flex flex-col gap-3">
         {PEOPLE.map((p, i) => (
           <button
             key={p.label}
             type="button"
             aria-pressed={i === index}
             onClick={() => setIndex(i)}
-            className="flex justify-between gap-3 rounded-2xl border-2 border-white/20 p-5 text-left text-lg font-extrabold text-white transition aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-brand-indigo-dark"
+            className="flex flex-1 items-center justify-between gap-3 rounded-2xl border-2 border-white/20 p-5 text-left text-lg font-extrabold text-white transition aria-pressed:border-white aria-pressed:bg-white aria-pressed:text-brand-indigo-dark"
           >
             {p.label}
             <span aria-hidden>→</span>
           </button>
         ))}
-        <button type="button" onClick={() => setPlaying((p) => !p)} className="self-start text-sm font-bold text-brand-lilac underline motion-reduce:hidden">
+        <button type="button" onClick={() => setPlaying((p) => !p)} className="self-start text-sm font-bold text-brand-lilac underline motion-reduce:hidden lg:absolute lg:-bottom-8 lg:left-0">
           {playing ? "Pause" : "Play"}
         </button>
       </div>
